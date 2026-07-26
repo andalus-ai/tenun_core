@@ -403,7 +403,7 @@ class ZoomResetButton extends StatelessWidget {
           style: const TextStyle(
             color: Colors.white,
             fontSize: 11,
-            fontWeight: FontWeight.w500,
+            fontWeight: TenunFontWeight.w500,
           ),
         ),
       ),

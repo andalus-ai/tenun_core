@@ -317,8 +317,8 @@ class DrillDownBreadcrumb extends StatelessWidget {
                             .copyWith(
                               color: isLast ? Colors.white : Colors.black87,
                               fontWeight: isLast
-                                  ? FontWeight.w600
-                                  : FontWeight.w400,
+                                  ? TenunFontWeight.w600
+                                  : TenunFontWeight.w400,
                             ),
                       ),
                     ),

@@ -56,9 +56,9 @@ String stableChartDataHashCanonical(String canonical) {
   var hash = _fnvOffsetBasis;
   for (final unit in canonical.codeUnits) {
     hash ^= unit;
-    hash = (hash * _fnvPrime) & _uint64Mask;
+    hash = (hash * _fnvPrime) & _uint32Mask;
   }
-  return hash.toRadixString(16).padLeft(16, '0');
+  return hash.toRadixString(16).padLeft(8, '0');
 }
 
 /// Canonicalizes JSON-like chart data with sorted map keys.
@@ -68,9 +68,9 @@ String canonicalizeChartData(Object? value) {
   return buffer.toString();
 }
 
-const int _fnvOffsetBasis = 0xcbf29ce484222325;
-const int _fnvPrime = 0x100000001b3;
-const int _uint64Mask = 0xffffffffffffffff;
+const int _fnvOffsetBasis = 0x811c9dc5;
+const int _fnvPrime = 0x01000193;
+const int _uint32Mask = 0xffffffff;
 
 void _writeCanonical(StringBuffer buffer, Object? value) {
   _writeCanonicalValue(buffer.write, value);
@@ -154,13 +154,13 @@ class _CanonicalMetricSink {
     for (var index = 0; index < text.length; index++) {
       final unit = text.codeUnitAt(index);
       _hash ^= unit;
-      _hash = (_hash * _fnvPrime) & _uint64Mask;
+      _hash = (_hash * _fnvPrime) & _uint32Mask;
       _canonicalBytes += _utf8CodeUnitLength(text, index, unit);
     }
   }
 
   _CanonicalMetrics toMetrics() => _CanonicalMetrics(
-    hash: _hash.toRadixString(16).padLeft(16, '0'),
+    hash: _hash.toRadixString(16).padLeft(8, '0'),
     canonicalBytes: _canonicalBytes,
   );
 }

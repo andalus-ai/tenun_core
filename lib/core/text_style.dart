@@ -1,8 +1,8 @@
 import 'json_value.dart';
 
-enum FontStyle { normal, italic, oblique }
+enum TenunFontStyle { normal, italic, oblique }
 
-enum FontWeight {
+enum TenunFontWeight {
   normal,
   bold,
   bolder,
@@ -22,8 +22,8 @@ enum Align { top, middle, bottom }
 
 class ChartTextStyle {
   final String color;
-  final FontStyle? fontStyle;
-  final FontWeight? fontWeight;
+  final TenunFontStyle? fontStyle;
+  final TenunFontWeight? fontWeight;
   final String? fontFamily;
   final double? fontSize;
   final Align? align;
@@ -37,8 +37,8 @@ class ChartTextStyle {
 
   ChartTextStyle({
     this.color = 'black',
-    this.fontStyle = FontStyle.normal,
-    this.fontWeight = FontWeight.normal,
+    this.fontStyle = TenunFontStyle.normal,
+    this.fontWeight = TenunFontWeight.normal,
     this.fontFamily = 'sans-serif',
     this.fontSize = 12.0,
     this.align = Align.middle,
@@ -56,8 +56,11 @@ class ChartTextStyle {
     final json = JsonValue.map(raw) ?? const <String, dynamic>{};
     return ChartTextStyle(
       color: JsonValue.string(json['color']) ?? 'black',
-      fontStyle: JsonValue.enumValue(FontStyle.values, json['fontStyle']),
-      fontWeight: JsonValue.enumValue(FontWeight.values, json['fontWeight']),
+      fontStyle: JsonValue.enumValue(TenunFontStyle.values, json['fontStyle']),
+      fontWeight: JsonValue.enumValue(
+        TenunFontWeight.values,
+        json['fontWeight'],
+      ),
       fontFamily: JsonValue.string(json['fontFamily']) ?? 'sans-serif',
       fontSize: JsonValue.doubleOrNull(json['fontSize']),
       align: JsonValue.enumValue(Align.values, json['align']),
