@@ -55,8 +55,8 @@ class ChartZoomState {
     required this.xEnd,
     required this.velocityX,
     required this.minWindowFraction,
-    required List<_HistoryEntry> history,
-  }) : _history = history;
+    required this._history,
+  });
 
   factory ChartZoomState({
     double xStart = 0,

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../widget/chart_diagnostic_fallback.dart';
-import '../widget/chart_diagnostic_fallback_options.dart';
 import 'base_config.dart';
 import 'chart_config_validator.dart';
 import 'chart_data_signature.dart';

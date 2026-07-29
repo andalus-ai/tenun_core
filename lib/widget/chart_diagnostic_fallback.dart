@@ -410,7 +410,7 @@ class _DiagnosticFallbackPanel extends StatelessWidget {
                 title,
                 style: theme.textTheme.titleSmall?.copyWith(
                   color: colors.error,
-                  fontWeight: TenunFontWeight.w700,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 4),

@@ -79,7 +79,7 @@ class ChartRenderCacheStats {
 /// Supports: `#RGB`, `#RRGGBB`, `#RRGGBBAA`, `rgb(r,g,b)`,
 /// `rgba(r,g,b,a)`, and common named colours.
 class ColorCache {
-  ColorCache._({int maxSize = 512}) : _maxSize = maxSize;
+  ColorCache._() : _maxSize = 512;
   static final ColorCache _instance = ColorCache._();
   factory ColorCache() => _instance;
 
@@ -265,7 +265,7 @@ class ColorCache {
 // ---------------------------------------------------------------------------
 
 class PaintCache {
-  PaintCache._({int maxSize = 512}) : _maxSize = maxSize;
+  PaintCache._() : _maxSize = 512;
   static final PaintCache _instance = PaintCache._();
   factory PaintCache() => _instance;
 
@@ -367,7 +367,7 @@ class PaintCache {
 /// v2 change: uses [LinkedHashMap] with access-order tracking for true LRU
 /// eviction instead of clearing the entire cache when the size limit is hit.
 class TextPainterCache {
-  TextPainterCache._({int maxSize = 400}) : _maxSize = maxSize;
+  TextPainterCache._() : _maxSize = 512;
   static final TextPainterCache _instance = TextPainterCache._();
   factory TextPainterCache() => _instance;
 
@@ -463,7 +463,7 @@ double _safeTextLayoutMaxWidth(double value) {
 /// canvas.drawPath(path, strokePaint(color, 2));
 /// ```
 class PathCache {
-  PathCache._({int maxSize = 200}) : _maxSize = maxSize;
+  PathCache._() : _maxSize = 200;
   static final PathCache _instance = PathCache._();
   factory PathCache() => _instance;
 

@@ -823,7 +823,7 @@ ChartCapabilities chartCapabilitiesForType(ChartType rawType) {
   final type = canonicalChartType(rawType);
   final shape = targetSeriesDataShape(type);
   final reg = ChartRegistry.registrationForType(type);
-  
+
   return ChartCapabilities(
     type: type,
     typeString: reg?.typeString ?? chartTypeToString(type),
@@ -1265,7 +1265,7 @@ String _switchCompatibilityReason({
   return '"$target" expects ${targetShape.name} data, but source is ${sourceShape.name}. Compatible targets: $compatible.';
 }
 
-class _RegistrationKeyEntry {
+/* class _RegistrationKeyEntry {
   final String rawKey;
   final String normalizedKey;
 
@@ -1273,9 +1273,9 @@ class _RegistrationKeyEntry {
     required this.rawKey,
     required this.normalizedKey,
   });
-}
+} */
 
-class _RegistrationKeyOwner {
+/* class _RegistrationKeyOwner {
   final ChartRegistration registration;
   final String rawKey;
 
@@ -1283,9 +1283,9 @@ class _RegistrationKeyOwner {
     required this.registration,
     required this.rawKey,
   });
-}
+} */
 
-Iterable<_RegistrationKeyEntry> _registrationKeyEntries(
+/* Iterable<_RegistrationKeyEntry> _registrationKeyEntries(
   ChartRegistration reg,
 ) sync* {
   final typeString = _registrationRawKey(reg.typeString);
@@ -1294,9 +1294,9 @@ Iterable<_RegistrationKeyEntry> _registrationKeyEntries(
     final key = _registrationRawKey(alias);
     if (key != null) yield _registrationKeyEntry(key);
   }
-}
+} */
 
-String? _registrationRawKey(String key) {
+/* String? _registrationRawKey(String key) {
   final trimmed = key.trim().toLowerCase();
   return trimmed.isEmpty ? null : trimmed;
 }
@@ -1305,7 +1305,7 @@ _RegistrationKeyEntry _registrationKeyEntry(String rawKey) =>
     _RegistrationKeyEntry(
       rawKey: rawKey,
       normalizedKey: normalizeChartTypeKey(rawKey),
-    );
+    ); */
 
 bool _hasSupportedForceConversion(
   Map<String, dynamic> source,

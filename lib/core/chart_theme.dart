@@ -108,8 +108,8 @@ class ChartTypography {
   final double tooltipSize;
   final double dataLabelSize;
   final String fontFamily;
-  final TenunFontWeight titleWeight;
-  final TenunFontWeight labelWeight;
+  final FontWeight titleWeight;
+  final FontWeight labelWeight;
 
   const ChartTypography({
     this.titleSize = 16,
@@ -120,8 +120,8 @@ class ChartTypography {
     this.tooltipSize = 12,
     this.dataLabelSize = 10,
     this.fontFamily = '',
-    this.titleWeight = TenunFontWeight.w600,
-    this.labelWeight = TenunFontWeight.w400,
+    this.titleWeight = FontWeight.w600,
+    this.labelWeight = FontWeight.w400,
   });
 
   TextStyle? get dataLabelStyle => null; // resolved in caller

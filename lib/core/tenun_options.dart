@@ -79,17 +79,16 @@ class TenunOption {
 
   TenunOption._({
     required this.rawJson,
-    required Map<String, dynamic> renderJson,
+    required this._renderJson,
     required this.primaryType,
-    required String rawTypeStr,
+    required this._rawTypeStr,
     required this.global,
     required this.xAxis,
     required this.yAxis,
     required this.series,
     required this.autoNormalizePayload,
     required this.normalizationOptions,
-  })  : _renderJson = renderJson,
-        _rawTypeStr = rawTypeStr;
+  });
 
   /// Creates an option from raw JSON.
   factory TenunOption.fromJson(

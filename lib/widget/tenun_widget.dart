@@ -11,7 +11,6 @@ import '../core/tenun_options.dart';
 
 import '../core/chart_controller.dart';
 import 'chart_diagnostic_fallback.dart';
-import 'chart_diagnostic_fallback_options.dart';
 
 typedef TenunChartJsonBuildResultHandler =
     void Function(TenunOptionBuildResult result);
