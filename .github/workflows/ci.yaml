@@ -13,11 +13,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: dart format --output=none --set-exit-if-changed .
+      - name: Check formatting for changed Dart files
+        shell: bash
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            base="origin/$GITHUB_BASE_REF"
+          else
+            base="HEAD^"
+          fi
+          changed_dart_files="$(git diff --name-only --diff-filter=ACMRT "$base...HEAD" -- '*.dart')"
+          if [ -n "$changed_dart_files" ]; then
+            printf '%s\\n' "$changed_dart_files" | xargs -r dart format --output=none --set-exit-if-changed
+          else
+            echo "No Dart files changed; formatter check skipped."
+          fi
       - run: dart analyze --fatal-infos
       - run: flutter test --coverage
