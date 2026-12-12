@@ -43,10 +43,7 @@ class ChartTextStyle {
     return ChartTextStyle(
       color: JsonValue.string(json['color']) ?? 'black',
       fontStyle: JsonValue.enumValue(TenunFontStyle.values, json['fontStyle']),
-      fontWeight: JsonValue.enumValue(
-        FontWeight.values,
-        json['fontWeight'],
-      ),
+      fontWeight: JsonValue.enumValue(FontWeight.values, json['fontWeight']),
       fontFamily: JsonValue.string(json['fontFamily']) ?? 'sans-serif',
       fontSize: JsonValue.doubleOrNull(json['fontSize']),
       align: JsonValue.enumValue(Align.values, json['align']),
