@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tenun_core/tenun_core.dart';
 
 // Public barrel compatibility checks for APIs consumed by package users.
+// Characterize the stable barrel API consumed by downstream packages.
 void main() {
   group('tenun_core public API compatibility', () {
     test('exports the canonical chart error boundary', () {
@@ -11,6 +12,18 @@ void main() {
       expect(ChartErrorBoundary.new, isA<Function>());
     });
 
+    test('parses Flutter font weight names and numeric aliases', () {
+      const aliases = <String, ui.FontWeight>{
+        'w700': ui.FontWeight.w700,
+        'bold': ui.FontWeight.w700,
+        '700': ui.FontWeight.w700,
+        'normal': ui.FontWeight.w400,
+      };
+
+      for (final entry in aliases.entries) {
+        final style = ChartTextStyle.fromJson({'fontWeight': entry.key});
+        expect(style.fontWeight, entry.value, reason: entry.key);
+      }
     test('parses Flutter font weights from JSON without a runtime cast', () {
       final style = ChartTextStyle.fromJson(const <String, Object?>{
         'fontWeight': 'w700',

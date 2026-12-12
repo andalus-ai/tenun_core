@@ -2,7 +2,7 @@ name: Tenun Core CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, test/m1-core-public-api-contracts]
   pull_request:
 
 permissions:
