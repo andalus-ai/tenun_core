@@ -24,11 +24,19 @@ void main() {
         final style = ChartTextStyle.fromJson({'fontWeight': entry.key});
         expect(style.fontWeight, entry.value, reason: entry.key);
       }
+    test('parses Flutter font weights from JSON without a runtime cast', () {
+      final style = ChartTextStyle.fromJson(const <String, Object?>{
+        'fontWeight': 'w700',
+      });
+
+      expect(style.fontWeight, ui.FontWeight.w700);
     });
 
     test('keeps the singular completion model constructible', () {
       final schema = ChartJsonOptionSchemas.runtimePerformancePolicy;
-      final reference = schema.fieldReferenceFor('largeDatasetPointThreshold');
+      final reference = schema.fieldReferenceFor(
+        'largeDatasetPointThreshold',
+      );
 
       expect(reference, isNotNull);
 
@@ -79,7 +87,9 @@ void main() {
         schemaName: ChartJsonOptionSchemas.runtimePerformancePolicyName,
         containerPath: 'diagnostics.performancePolicy',
         fieldName: 'largeDatasetPointThreshold',
-        values: const <String, Object?>{'largeDatasetPointThreshold': 5000},
+        values: const <String, Object?>{
+          'largeDatasetPointThreshold': 5000,
+        },
       );
       expect(patch.entries, hasLength(1));
       expect(patch.entries.single.usedOverride, isTrue);
