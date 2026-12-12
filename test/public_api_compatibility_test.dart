@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tenun_core/tenun_core.dart';
 
@@ -6,6 +8,14 @@ void main() {
     test('exports the canonical chart error boundary', () {
       // Constructor tear-off is a compile-time contract for this public type.
       expect(ChartErrorBoundary.new, isA<Function>());
+    });
+
+    test('parses Flutter font weights from JSON without a runtime cast', () {
+      final style = ChartTextStyle.fromJson(const <String, Object?>{
+        'fontWeight': 'w700',
+      });
+
+      expect(style.fontWeight, ui.FontWeight.w700);
     });
 
     test('keeps the singular completion model constructible', () {
