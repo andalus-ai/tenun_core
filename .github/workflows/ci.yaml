@@ -34,5 +34,20 @@ jobs:
           else
             echo "No Dart files changed; formatter check skipped."
           fi
-      - run: dart analyze
+      - name: Analyze errors and warnings
+        shell: bash
+        run: |
+          set +e
+          dart analyze --format=machine > "$RUNNER_TEMP/dart-analyze.txt" 2>&1
+          analyze_status=$?
+          set -e
+          cat "$RUNNER_TEMP/dart-analyze.txt"
+          if grep -Eq '^(ERROR|WARNING)\\|' "$RUNNER_TEMP/dart-analyze.txt"; then
+            echo "Dart analysis found errors or warnings."
+            exit 1
+          fi
+          if [ "$analyze_status" -ne 0 ] && ! grep -q '^INFO\\|' "$RUNNER_TEMP/dart-analyze.txt"; then
+            echo "Dart analyzer failed without informational diagnostics."
+            exit "$analyze_status"
+          fi
       - run: flutter test --coverage
