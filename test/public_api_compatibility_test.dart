@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tenun_core/tenun_core.dart';
 
+// Public barrel compatibility checks for APIs consumed by package users.
 void main() {
   group('tenun_core public API compatibility', () {
     test('exports the canonical chart error boundary', () {
