@@ -42,11 +42,11 @@ jobs:
           analyze_status=$?
           set -e
           cat "$RUNNER_TEMP/dart-analyze.txt"
-          if grep -Eq '^(ERROR|WARNING)\\|' "$RUNNER_TEMP/dart-analyze.txt"; then
+          if grep -Eq '^(ERROR|WARNING)[|]' "$RUNNER_TEMP/dart-analyze.txt"; then
             echo "Dart analysis found errors or warnings."
             exit 1
           fi
-          if [ "$analyze_status" -ne 0 ] && ! grep -q '^INFO\\|' "$RUNNER_TEMP/dart-analyze.txt"; then
+          if [ "$analyze_status" -ne 0 ] && ! grep -q '^INFO[|]' "$RUNNER_TEMP/dart-analyze.txt"; then
             echo "Dart analyzer failed without informational diagnostics."
             exit "$analyze_status"
           fi
