@@ -17,7 +17,21 @@
 - Prefer capability contracts over concrete references to optional renderers.
 - Preserve compatibility or document migration for breaking changes.
 
+## Animation and adaptive rendering
+- Own the shared 2D chart animation contracts and reusable runtime primitives here; chart-family effects remain in `tenun` or `tenun_pro`.
+- Static/disabled animation must be a genuinely lightweight path: do not create tickers, animation controllers, listeners, timers, interpolation buffers, or schedulers when motion is disabled.
+- New simple chart APIs should default to static rendering unless animation is explicitly requested; preserve legacy serialized behavior through documented compatibility/migration rules.
+- Prefer painter repaint listenables or narrowly scoped builders over calling a chart State's `setState` for every animation tick.
+- Do not allocate full interpolated data lists/maps, sort complete datasets, or recompute path metrics inside per-frame paint/build callbacks.
+- Keep geometry/data preprocessing outside the frame loop; use bounded caches/buffers with explicit invalidation and ownership.
+- Coalesce live data updates and bound pending work; do not enqueue one animation per incoming update.
+- Keep static render layers cacheable and animate only the layers whose visual state changes.
+- Respect reduced-motion and application-level animation disablement; animation must never be the only way to perceive a data change.
+- Keep 3D scene animation/compiler contracts in `tenun_3d_core`; do not add dependencies on 3D packages or route scene animation through the 2D renderer.
+- See `docs/architecture/chart-animation-performance-audit.md` for the audited ownership map, findings, and milestone plan.
+
 ## Implementation quality
 - Add focused unit tests for contracts, serialization, validation, and registry behavior.
+- Add animation contract tests for zero-ticker static mode, lifecycle/cancellation, reduced motion, and update coalescing when those capabilities are implemented.
 - Run `dart format --output=none --set-exit-if-changed .`, `dart analyze --fatal-infos`, and `flutter test`.
 - Do not claim validation passed unless the commands were actually run.
