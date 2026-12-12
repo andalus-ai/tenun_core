@@ -43,7 +43,7 @@ class ChartTextStyle {
     return ChartTextStyle(
       color: JsonValue.string(json['color']) ?? 'black',
       fontStyle: JsonValue.enumValue(TenunFontStyle.values, json['fontStyle']),
-      fontWeight: JsonValue.enumValue(FontWeight.values, json['fontWeight']),
+      fontWeight: _fontWeightFromJson(json['fontWeight']),
       fontFamily: JsonValue.string(json['fontFamily']) ?? 'sans-serif',
       fontSize: JsonValue.doubleOrNull(json['fontSize']),
       align: JsonValue.enumValue(Align.values, json['align']),
@@ -94,4 +94,22 @@ class ChartTextStyle {
         'padding: $padding'
         ')';
   }
+}
+
+
+FontWeight? _fontWeightFromJson(Object? raw) {
+  if (raw is FontWeight) return raw;
+  final value = raw?.toString().trim().toLowerCase();
+  return switch (value) {
+    '100' || 'w100' || 'thin' => FontWeight.w100,
+    '200' || 'w200' || 'extra-light' || 'extralight' => FontWeight.w200,
+    '300' || 'w300' || 'light' => FontWeight.w300,
+    '400' || 'w400' || 'normal' || 'regular' => FontWeight.w400,
+    '500' || 'w500' || 'medium' => FontWeight.w500,
+    '600' || 'w600' || 'semi-bold' || 'semibold' => FontWeight.w600,
+    '700' || 'w700' || 'bold' => FontWeight.w700,
+    '800' || 'w800' || 'extra-bold' || 'extrabold' => FontWeight.w800,
+    '900' || 'w900' || 'black' || 'heavy' => FontWeight.w900,
+    _ => null,
+  };
 }
