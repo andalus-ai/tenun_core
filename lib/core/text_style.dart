@@ -44,7 +44,7 @@ class ChartTextStyle {
       color: JsonValue.string(json['color']) ?? 'black',
       fontStyle: JsonValue.enumValue(TenunFontStyle.values, json['fontStyle']),
       fontWeight: JsonValue.enumValue(
-        FontWeight.values as Iterable<Never>,
+        FontWeight.values,
         json['fontWeight'],
       ),
       fontFamily: JsonValue.string(json['fontFamily']) ?? 'sans-serif',
