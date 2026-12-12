@@ -50,6 +50,26 @@ void main() {
         ),
         isNotEmpty,
       );
+      expect(
+        ChartJsonOptionCompletions.first(
+          schemaName: ChartJsonOptionSchemas.runtimePerformancePolicyName,
+          containerPath: 'diagnostics.performancePolicy',
+        ),
+        isNotNull,
+      );
+
+      final patch = ChartJsonOptionCompletions.patchReport(
+        const <String, dynamic>{},
+        schemaName: ChartJsonOptionSchemas.runtimePerformancePolicyName,
+        containerPath: 'diagnostics.performancePolicy',
+        fieldName: 'largeDatasetPointThreshold',
+        values: const <String, Object?>{
+          'largeDatasetPointThreshold': 5000,
+        },
+      );
+      expect(patch.entries, hasLength(1));
+      expect(patch.entries.single.usedOverride, isTrue);
+      expect(patch.entries.single.value, 5000);
     });
   });
 }
