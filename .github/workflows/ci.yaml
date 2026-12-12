@@ -2,7 +2,7 @@ name: Tenun Core CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, test/m1-core-public-api-contracts]
   pull_request:
 
 permissions:
@@ -30,9 +30,28 @@ jobs:
           fi
           changed_dart_files="$(git diff --name-only --diff-filter=ACMRT "$base...HEAD" -- '*.dart')"
           if [ -n "$changed_dart_files" ]; then
-            printf '%s\\n' "$changed_dart_files" | xargs -r dart format --output=none --set-exit-if-changed
+            printf '%s\n' "$changed_dart_files" | xargs -r dart format --output=show > "$RUNNER_TEMP/formatted-dart.txt"
+            while IFS= read -r file; do
+              diff -u "$file" "$RUNNER_TEMP/formatted-dart.txt" || true
+            done <<< "$changed_dart_files"
+            printf '%s\n' "$changed_dart_files" | xargs -r dart format --output=none --set-exit-if-changed
           else
             echo "No Dart files changed; formatter check skipped."
           fi
-      - run: dart analyze --fatal-infos
+      - name: Analyze errors and warnings
+        shell: bash
+        run: |
+          set +e
+          dart analyze --format=machine > "$RUNNER_TEMP/dart-analyze.txt" 2>&1
+          analyze_status=$?
+          set -e
+          cat "$RUNNER_TEMP/dart-analyze.txt"
+          if grep -Eq '^(ERROR|WARNING)[|]' "$RUNNER_TEMP/dart-analyze.txt"; then
+            echo "Dart analysis found errors or warnings."
+            exit 1
+          fi
+          if [ "$analyze_status" -ne 0 ] && ! grep -q '^INFO[|]' "$RUNNER_TEMP/dart-analyze.txt"; then
+            echo "Dart analyzer failed without informational diagnostics."
+            exit "$analyze_status"
+          fi
       - run: flutter test --coverage

@@ -1124,7 +1124,7 @@ class ChartExporter {
     try {
       final image = await toImage(key, pixelRatio: pixelRatio);
       if (image == null) return null;
-      return imageToJpeg(
+      return await imageToJpeg(
         image,
         quality: quality,
         backgroundColor: backgroundColor,
