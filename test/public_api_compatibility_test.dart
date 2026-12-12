@@ -1,0 +1,55 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tenun_core/tenun_core.dart';
+
+void main() {
+  group('tenun_core public API compatibility', () {
+    test('exports the canonical chart error boundary', () {
+      // Constructor tear-off is a compile-time contract for this public type.
+      expect(ChartErrorBoundary.new, isA<Function>());
+    });
+
+    test('keeps the singular completion model constructible', () {
+      final schema = ChartJsonOptionSchemas.runtimePerformancePolicy;
+      final reference = schema.fieldReferenceFor(
+        'largeDatasetPointThreshold',
+      );
+
+      expect(reference, isNotNull);
+
+      final completion = ChartJsonOptionCompletion.fromReference(
+        reference!,
+        containerPath: 'diagnostics.performancePolicy',
+      );
+
+      expect(completion.canonicalField, 'largeDatasetPointThreshold');
+      expect(
+        completion.jsonPath,
+        'diagnostics.performancePolicy.largeDatasetPointThreshold',
+      );
+      expect(completion.toJson()['canonicalField'], completion.canonicalField);
+    });
+
+    test('keeps the plural completion query API available', () {
+      final completions = ChartJsonOptionCompletions.all(
+        schemaName: ChartJsonOptionSchemas.runtimePerformancePolicyName,
+        containerPath: 'diagnostics.performancePolicy',
+      );
+
+      expect(completions, isNotEmpty);
+      expect(
+        completions.any(
+          (completion) =>
+              completion.canonicalField == 'largeDatasetPointThreshold',
+        ),
+        isTrue,
+      );
+      expect(
+        ChartJsonOptionCompletions.json(
+          schemaName: ChartJsonOptionSchemas.runtimePerformancePolicyName,
+          containerPath: 'diagnostics.performancePolicy',
+        ),
+        isNotEmpty,
+      );
+    });
+  });
+}
