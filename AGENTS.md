@@ -21,7 +21,7 @@
 - Own the shared 2D chart animation contracts and reusable runtime primitives here; chart-family effects remain in `tenun` or `tenun_pro`.
 - Static/disabled animation must be a genuinely lightweight path: do not create tickers, animation controllers, listeners, timers, interpolation buffers, or schedulers when motion is disabled.
 - New simple chart APIs should default to static rendering unless animation is explicitly requested; preserve legacy serialized behavior through documented compatibility/migration rules.
-- Prefer painter repaint listenables or narrowly scoped builders over calling a chart State's `setState` for every animation tick.
+- Route animation ticks through `CustomPainter(repaint: animationRepaint)` or another narrowly scoped listenable; the shared mixin must not call chart `State.setState` per tick.
 - Do not allocate full interpolated data lists/maps, sort complete datasets, or recompute path metrics inside per-frame paint/build callbacks.
 - Keep geometry/data preprocessing outside the frame loop; use bounded caches/buffers with explicit invalidation and ownership.
 - Coalesce live data updates and bound pending work; do not enqueue one animation per incoming update.
@@ -39,6 +39,6 @@
 
 ## Implementation quality
 - Add focused unit tests for contracts, serialization, validation, and registry behavior.
-- Add animation contract tests for zero-ticker static mode, lifecycle/cancellation, reduced motion, and update coalescing when those capabilities are implemented.
+- Add animation contract tests for zero-ticker static mode, painter repaint notifications, pause/resume, cancellable delayed replay, reduced motion, and update coalescing.
 - Run `dart format --output=none --set-exit-if-changed .`, `dart analyze --fatal-infos`, and `flutter test`.
 - Do not claim validation passed unless the commands were actually run.
