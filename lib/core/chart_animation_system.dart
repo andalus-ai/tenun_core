@@ -78,6 +78,20 @@ class ChartAnimationPreset {
     type: ChartAnimationType.none,
   );
 
+  /// Parses a preset for new/simple APIs, where omitted animation means static.
+  ///
+  /// [fromJson] intentionally retains its historical `grow` fallback for
+  /// serialized-payload compatibility. Use this factory when absence should
+  /// mean that animation was not requested.
+  factory ChartAnimationPreset.fromJsonOrNone(Map<String, dynamic>? json) {
+    if (json == null || json['type'] == null) return none;
+    return ChartAnimationPreset.fromJson(json);
+  }
+
+  /// Parses a legacy serialized preset.
+  ///
+  /// A missing value historically selected [grow]. This behavior is retained
+  /// so existing persisted chart configurations do not silently change.
   factory ChartAnimationPreset.fromJson(Map<String, dynamic>? json) {
     if (json == null) return grow;
     final typeStr = json['type']?.toString().toLowerCase() ?? 'grow';
@@ -125,74 +139,102 @@ class ChartAnimationController {
   final TickerProvider vsync;
   final ChartAnimationPreset preset;
 
-  late final AnimationController _ctrl;
-  late final CurvedAnimation _curved;
+  AnimationController? _ctrl;
+  CurvedAnimation? _curved;
   bool _disposed = false;
+
+  /// Whether this instance owns a live Flutter animation controller/ticker.
+  bool get hasController => _ctrl != null && !_disposed;
+
+  /// Whether the preset requests actual motion.
+  bool get isAnimationEnabled =>
+      !_disposed &&
+      preset.type != ChartAnimationType.none &&
+      preset.duration > Duration.zero;
 
   ChartAnimationController({
     required this.vsync,
     this.preset = ChartAnimationPreset.grow,
   }) {
-    _ctrl = AnimationController(duration: preset.duration, vsync: vsync);
-    _curved = CurvedAnimation(parent: _ctrl, curve: preset.curve);
+    // Resolve the static path before touching the TickerProvider. This is the
+    // key Lite guarantee: disabled/zero-duration animation creates no ticker.
+    if (preset.type == ChartAnimationType.none ||
+        preset.duration <= Duration.zero) {
+      return;
+    }
+    final controller = AnimationController(duration: preset.duration, vsync: vsync);
+    _ctrl = controller;
+    _curved = CurvedAnimation(parent: controller, curve: preset.curve);
   }
 
   /// Whether this animation controller has been disposed.
   bool get isDisposed => _disposed;
 
   /// Current animation progress [0..1].
-  double get progress =>
-      _disposed || preset.type == ChartAnimationType.none ? 1.0 : _curved.value;
+  double get progress => _curved?.value ?? 1.0;
 
-  Animation<double> get animation => _curved;
-  AnimationController get controller => _ctrl;
+  Animation<double> get animation =>
+      _curved ?? const AlwaysStoppedAnimation<double>(1.0);
 
-  bool get isCompleted =>
-      _disposed || preset.type == ChartAnimationType.none || _ctrl.isCompleted;
+  /// The underlying controller for advanced integrations.
+  ///
+  /// Throws when the animation is static, because creating a placeholder
+  /// controller would violate the zero-ticker guarantee.
+  AnimationController get controller {
+    final controller = _ctrl;
+    if (controller == null) {
+      throw StateError('This chart animation is static and has no controller.');
+    }
+    return controller;
+  }
+
+  bool get isCompleted => _disposed || _ctrl?.isCompleted != false;
 
   void addListener(VoidCallback cb) {
     if (_disposed) return;
-    _ctrl.addListener(cb);
+    _ctrl?.addListener(cb);
   }
 
   void removeListener(VoidCallback cb) {
     if (_disposed) return;
-    _ctrl.removeListener(cb);
+    _ctrl?.removeListener(cb);
   }
 
   /// Play the entrance animation once from the beginning.
   Future<void> forward() {
-    if (_disposed || preset.type == ChartAnimationType.none) {
+    if (!isAnimationEnabled) {
       return Future.value();
     }
-    _ctrl.value = 0;
-    return _ctrl.forward();
+    _ctrl!.value = 0;
+    return _ctrl!.forward();
   }
 
   /// Replay the animation (e.g., after data changes).
   Future<void> replay({Duration? delay}) async {
-    if (_disposed || preset.type == ChartAnimationType.none) return;
+    if (!isAnimationEnabled) return;
     if (delay != null) await Future.delayed(delay);
     if (_disposed) return;
-    _ctrl.value = 0;
-    return _ctrl.forward();
+    _ctrl!.value = 0;
+    return _ctrl!.forward();
   }
 
   void stop() {
     if (_disposed) return;
-    _ctrl.stop();
+    _ctrl?.stop();
   }
 
   void reset() {
     if (_disposed) return;
-    _ctrl.reset();
+    _ctrl?.reset();
   }
 
   void dispose() {
     if (_disposed) return;
     _disposed = true;
-    _curved.dispose();
-    _ctrl.dispose();
+    _curved?.dispose();
+    _ctrl?.dispose();
+    _curved = null;
+    _ctrl = null;
   }
 }
 
@@ -308,38 +350,49 @@ class SweepAnimator {
 /// ```
 mixin ChartAnimationMixin<T extends StatefulWidget> on State<T>
     implements TickerProvider {
-  late ChartAnimationController _chartAnimCtrl;
+  ChartAnimationController? _chartAnimCtrl;
   bool _chartAnimationInitialized = false;
 
-  /// Override to use a different preset.
-  ChartAnimationPreset get animPreset => ChartAnimationPreset.grow;
+  /// Override with an explicit preset to opt into motion.
+  ChartAnimationPreset get animPreset => ChartAnimationPreset.none;
 
   /// The current animation progress [0..1] — read this in painters.
-  double get animProgress =>
-      _chartAnimationInitialized ? _chartAnimCtrl.progress : 1.0;
+  double get animProgress => _chartAnimCtrl?.progress ?? 1.0;
 
-  Animation<double> get chartAnimation => _chartAnimationInitialized
-      ? _chartAnimCtrl.animation
-      : const AlwaysStoppedAnimation<double>(1.0);
+  Animation<double> get chartAnimation =>
+      _chartAnimCtrl?.animation ?? const AlwaysStoppedAnimation<double>(1.0);
 
   void initAnimation() {
     if (_chartAnimationInitialized) return;
-    _chartAnimCtrl = ChartAnimationController(vsync: this, preset: animPreset);
     _chartAnimationInitialized = true;
-    _chartAnimCtrl.addListener(() {
+    final preset = animPreset;
+    if (preset.type == ChartAnimationType.none ||
+        preset.duration <= Duration.zero) {
+      // Do not even allocate the wrapper/controller for the default Lite path.
+      return;
+    }
+    final controller = ChartAnimationController(vsync: this, preset: preset);
+    _chartAnimCtrl = controller;
+    controller.addListener(() {
       if (mounted) setState(() {});
     });
-    _chartAnimCtrl.forward();
+    controller.forward();
   }
 
   void replayAnimation() {
-    if (!_chartAnimationInitialized || _chartAnimCtrl.isDisposed) return;
-    _chartAnimCtrl.replay();
+    final controller = _chartAnimCtrl;
+    if (!_chartAnimationInitialized ||
+        controller == null ||
+        controller.isDisposed) {
+      return;
+    }
+    controller.replay();
   }
 
   void disposeAnimation() {
     if (!_chartAnimationInitialized) return;
-    _chartAnimCtrl.dispose();
+    _chartAnimCtrl?.dispose();
+    _chartAnimCtrl = null;
     _chartAnimationInitialized = false;
   }
 }
