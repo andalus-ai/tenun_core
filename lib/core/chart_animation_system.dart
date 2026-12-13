@@ -192,12 +192,12 @@ class ChartAnimationController {
 
   void addListener(VoidCallback cb) {
     if (_disposed) return;
-    _ctrl.addListener(cb);
+    _ctrl?.addListener(cb);
   }
 
   void removeListener(VoidCallback cb) {
     if (_disposed) return;
-    _ctrl.removeListener(cb);
+    _ctrl?.removeListener(cb);
   }
 
   /// Play the entrance animation once from the beginning.
@@ -205,7 +205,7 @@ class ChartAnimationController {
     if (!isAnimationEnabled) {
       return Future.value();
     }
-    _ctrl.value = 0;
+    _ctrl!.value = 0;
     return _ctrl!.forward();
   }
 
@@ -333,8 +333,7 @@ class SweepAnimator {
 ///     with TickerProviderStateMixin, ChartAnimationMixin {
 ///
 ///   @override
-///   /// Static by default. Override with an explicit preset to opt into motion.
-  ChartAnimationPreset get animPreset => ChartAnimationPreset.none;
+///   ChartAnimationPreset get animPreset => ChartAnimationPreset.grow;
 ///
 ///   @override
 ///   void initState() {
@@ -354,12 +353,11 @@ mixin ChartAnimationMixin<T extends StatefulWidget> on State<T>
   ChartAnimationController? _chartAnimCtrl;
   bool _chartAnimationInitialized = false;
 
-  /// Override to use a different preset.
-  ChartAnimationPreset get animPreset => ChartAnimationPreset.grow;
+  /// Override with an explicit preset to opt into motion.
+  ChartAnimationPreset get animPreset => ChartAnimationPreset.none;
 
   /// The current animation progress [0..1] — read this in painters.
-  double get animProgress =>
-      _chartAnimCtrl?.progress ?? 1.0;
+  double get animProgress => _chartAnimCtrl?.progress ?? 1.0;
 
   Animation<double> get chartAnimation =>
       _chartAnimCtrl?.animation ?? const AlwaysStoppedAnimation<double>(1.0);
@@ -383,7 +381,9 @@ mixin ChartAnimationMixin<T extends StatefulWidget> on State<T>
 
   void replayAnimation() {
     final controller = _chartAnimCtrl;
-    if (!_chartAnimationInitialized || controller == null || controller.isDisposed) {
+    if (!_chartAnimationInitialized ||
+        controller == null ||
+        controller.isDisposed) {
       return;
     }
     controller.replay();
