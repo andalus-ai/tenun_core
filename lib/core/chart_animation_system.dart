@@ -363,6 +363,7 @@ class PathAnimationCache {
   /// Number of cached contours for the current path.
   int get contourCount => _metrics.length;
 
+  /// Returns cached contour metrics, computing them once per Path identity.
   List<PathMetric> metricsFor(Path path) {
     if (!identical(_path, path)) {
       _path = path;
