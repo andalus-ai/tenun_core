@@ -84,7 +84,7 @@ class ChartAnimationPreset {
   /// serialized-payload compatibility. Use this factory when absence should
   /// mean that animation was not requested.
   factory ChartAnimationPreset.fromJsonOrNone(Map<String, dynamic>? json) {
-    if (json == null) return none;
+    if (json == null || json['type'] == null) return none;
     return ChartAnimationPreset.fromJson(json);
   }
 
