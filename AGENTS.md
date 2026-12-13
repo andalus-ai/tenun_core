@@ -48,3 +48,9 @@
 - Add animation contract tests for zero-ticker static mode, painter repaint notifications, pause/resume, cancellable delayed replay, reduced motion, and update coalescing.
 - Run `dart format --output=none --set-exit-if-changed .`, `dart analyze --fatal-infos`, and `flutter test`.
 - Do not claim validation passed unless the commands were actually run.
+
+
+## Animation path performance
+- Repeated partial-path painting should pass a reusable `PathAnimationCache` to `PathAnimator.drawPartial`.
+- Cached paths are immutable snapshots. Replace the Path object or call `cache.invalidate()` after any in-place mutation.
+- Avoid calling `Path.computeMetrics()` from every animation tick when geometry has not changed.

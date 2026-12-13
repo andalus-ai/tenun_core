@@ -347,19 +347,54 @@ class AnimatedSeriesValue {
 // PathAnimator — draws a partial Path for line/draw animation
 // ---------------------------------------------------------------------------
 
+/// Reusable path-metric snapshot for repeated partial-path painting.
+///
+/// A [Path] should be treated as immutable while cached. If it is mutated in
+/// place, call [invalidate] before the next draw. Replacing the Path object
+/// automatically refreshes the cached metrics.
+class PathAnimationCache {
+  Path? _path;
+  List<PathMetric> _metrics = const [];
+  int _metricsComputationCount = 0;
+
+  /// Number of times path metrics have been materialized by this cache.
+  int get metricsComputationCount => _metricsComputationCount;
+
+  /// Number of cached contours for the current path.
+  int get contourCount => _metrics.length;
+
+  /// Returns cached contour metrics, computing them once per Path identity.
+  List<PathMetric> metricsFor(Path path) {
+    if (!identical(_path, path)) {
+      _path = path;
+      _metrics = path.computeMetrics().toList(growable: false);
+      _metricsComputationCount++;
+    }
+    return _metrics;
+  }
+
+  /// Invalidates cached metrics, including after in-place path mutation.
+  void invalidate() {
+    _path = null;
+    _metrics = const [];
+  }
+}
+
 /// Draws the first [progress] fraction of [path] onto [canvas].
 ///
 /// Used for the "draw" animation type where a line is drawn left-to-right.
 class PathAnimator {
   /// Draw [progress] (0..1) fraction of [path] using [paint].
   ///
-  /// Internally uses [ui.PathMetrics] to extract a partial subpath.
+  /// Supply [cache] when the same immutable path is drawn over multiple
+  /// animation frames. Without it, metrics are computed for this call only.
   static void drawPartial(
     Canvas canvas,
     Path path,
     Paint paint,
     double progress, {
     bool reverse = false,
+    PathAnimationCache? cache,
   }) {
     if (progress <= 0) return;
     if (progress >= 1) {
@@ -367,10 +402,14 @@ class PathAnimator {
       return;
     }
 
-    final metrics = path.computeMetrics();
-    for (final metric in metrics) {
+    final metrics =
+        cache?.metricsFor(path) ?? path.computeMetrics().toList(growable: false);
+    final iterable = reverse ? metrics.reversed : metrics;
+    for (final metric in iterable) {
       final len = metric.length * progress;
-      final partial = metric.extractPath(0, len);
+      final partial = reverse
+          ? metric.extractPath(metric.length - len, metric.length)
+          : metric.extractPath(0, len);
       canvas.drawPath(partial, paint);
     }
   }
