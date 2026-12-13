@@ -30,6 +30,12 @@
 - Keep 3D scene animation/compiler contracts in `tenun_3d_core`; do not add dependencies on 3D packages or route scene animation through the 2D renderer.
 - See `docs/architecture/chart-animation-performance-audit.md` for the audited ownership map, findings, and milestone plan.
 
+## Reduced-motion policy contract
+- `ChartAnimationPolicy.resolveForContext` is the shared resolver for widget-level animation requests.
+- `MediaQueryData.disableAnimations` is authoritative and must resolve every requested preset to `ChartAnimationPreset.none`.
+- Renderers must resolve policy before allocating an animation controller so reduced-motion mode preserves the zero-ticker static path.
+- Re-resolve when inherited media accessibility settings change; do not require consumers to manually rebuild chart configuration.
+
 ## Animation static-mode contract
 - The default `ChartAnimationMixin` preset must remain `none`; opt-in motion must be explicit.
 - A `none` or zero-duration preset must not create a Flutter `AnimationController` or ticker.
