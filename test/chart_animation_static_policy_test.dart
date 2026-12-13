@@ -3,6 +3,78 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tenun_core/core/chart_animation_system.dart';
 
 void main() {
+  group('ChartAnimationController lifecycle', () {
+    testWidgets('repaint listenable ticks without rebuilding a widget', (
+      tester,
+    ) async {
+      final controller = ChartAnimationController(
+        vsync: tester,
+        preset: ChartAnimationPreset.grow,
+      );
+      var repaintCount = 0;
+      void listener() => repaintCount++;
+      controller.animation.addListener(listener);
+
+      final future = controller.forward();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(repaintCount, greaterThan(0));
+
+      controller.animation.removeListener(listener);
+      controller.dispose();
+      await tester.pumpAndSettle();
+      await future;
+    });
+
+    testWidgets('pause and resume continue an active animation', (tester) async {
+      final controller = ChartAnimationController(
+        vsync: tester,
+        preset: ChartAnimationPreset.grow,
+      );
+      final future = controller.forward();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      final pausedProgress = controller.progress;
+      controller.pause();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(controller.progress, pausedProgress);
+
+      controller.resume();
+      await tester.pump(const Duration(milliseconds: 600));
+      await future;
+      expect(controller.progress, 1.0);
+      controller.dispose();
+    });
+
+    testWidgets('new delayed replay cancels and completes the old request', (
+      tester,
+    ) async {
+      final controller = ChartAnimationController(
+        vsync: tester,
+        preset: ChartAnimationPreset.grow,
+      );
+      final first = controller.replay(delay: const Duration(seconds: 2));
+      final second = controller.replay(delay: const Duration(milliseconds: 10));
+      await tester.pump(const Duration(milliseconds: 20));
+      await tester.pump(const Duration(milliseconds: 700));
+      await first;
+      await second;
+      expect(controller.progress, 1.0);
+      controller.dispose();
+    });
+
+    test('dispose cancels a pending delayed replay', () async {
+      final vsync = _CountingTickerProvider();
+      final controller = ChartAnimationController(
+        vsync: vsync,
+        preset: ChartAnimationPreset.grow,
+      );
+      final replay = controller.replay(delay: const Duration(seconds: 5));
+      controller.dispose();
+      await expectLater(replay, completes);
+    });
+  });
+
   group('ChartAnimationPreset static defaults', () {
     test('new/simple JSON parsing treats an omitted preset as static', () {
       expect(
@@ -107,6 +179,7 @@ void main() {
     expect(state.animPreset.type, ChartAnimationType.none);
     expect(state.animProgress, 1.0);
     expect(state.chartAnimation.value, 1.0);
+    expect(state.animationRepaint, same(state.chartAnimation));
 
     state.initAnimation();
     expect(state.animProgress, 1.0);

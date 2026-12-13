@@ -14,6 +14,7 @@
 //  - Entrance animation plays once on first build.
 //  - Data-change animation replays whenever the series data changes.
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -130,10 +131,10 @@ enum ChartAnimationType { grow, fade, draw, sweep, morph, none }
 /// void initState() {
 ///   super.initState();
 ///   _anim.forward();
-///   _anim.addListener(() => setState(() {}));
 /// }
 ///
-/// // In the painter: read _anim.progress to scale bar heights etc.
+/// // In the painter, pass _anim.animation as CustomPainter(repaint: ...).
+/// // The painter receives ticks without rebuilding the chart widget.
 /// ```
 class ChartAnimationController {
   final TickerProvider vsync;
@@ -142,6 +143,10 @@ class ChartAnimationController {
   AnimationController? _ctrl;
   CurvedAnimation? _curved;
   bool _disposed = false;
+  bool _paused = false;
+  bool _resumeAfterPause = false;
+  Timer? _replayTimer;
+  Completer<void>? _pendingReplayCompleter;
 
   /// Whether this instance owns a live Flutter animation controller/ticker.
   bool get hasController => _ctrl != null && !_disposed;
@@ -210,26 +215,87 @@ class ChartAnimationController {
   }
 
   /// Replay the animation (e.g., after data changes).
-  Future<void> replay({Duration? delay}) async {
-    if (!isAnimationEnabled) return;
-    if (delay != null) await Future.delayed(delay);
-    if (_disposed) return;
+  ///
+  /// A newer replay replaces any pending delayed replay. This bounds queued
+  /// work when live data updates arrive faster than the animation can play.
+  Future<void> replay({Duration? delay}) {
+    if (!isAnimationEnabled || _paused) return Future<void>.value();
+    _cancelPendingReplay();
+    final wait = delay;
+    if (wait == null || wait <= Duration.zero) return _startReplay();
+
+    final completer = Completer<void>();
+    _pendingReplayCompleter = completer;
+    _replayTimer = Timer(wait, () {
+      _replayTimer = null;
+      if (identical(_pendingReplayCompleter, completer)) {
+        _pendingReplayCompleter = null;
+      }
+      if (_disposed || _paused) {
+        if (!completer.isCompleted) completer.complete();
+        return;
+      }
+      _startReplay().then(
+        (_) { if (!completer.isCompleted) completer.complete(); },
+        onError: (Object error, StackTrace stack) {
+          if (!completer.isCompleted) completer.completeError(error, stack);
+        },
+      );
+    });
+    return completer.future;
+  }
+
+  Future<void> _startReplay() {
+    if (!isAnimationEnabled || _paused) return Future<void>.value();
+    _ctrl!.stop(canceled: false);
     _ctrl!.value = 0;
     return _ctrl!.forward();
   }
 
+  void _cancelPendingReplay() {
+    _replayTimer?.cancel();
+    _replayTimer = null;
+    final completer = _pendingReplayCompleter;
+    _pendingReplayCompleter = null;
+    if (completer != null && !completer.isCompleted) completer.complete();
+  }
+
+  /// Pause active motion and cancel any delayed replay while the chart is
+  /// hidden or otherwise not useful to paint.
+  void pause() {
+    if (!isAnimationEnabled || _paused) return;
+    _resumeAfterPause = _ctrl!.isAnimating;
+    _paused = true;
+    _cancelPendingReplay();
+    _ctrl!.stop(canceled: false);
+  }
+
+  /// Resume from the current progress only when motion was active at pause.
+  void resume() {
+    if (!isAnimationEnabled || !_paused || _disposed) return;
+    _paused = false;
+    final shouldResume = _resumeAfterPause;
+    _resumeAfterPause = false;
+    if (shouldResume) _ctrl!.forward();
+  }
+
   void stop() {
     if (_disposed) return;
+    _cancelPendingReplay();
+    _resumeAfterPause = false;
     _ctrl?.stop();
   }
 
   void reset() {
     if (_disposed) return;
+    _cancelPendingReplay();
+    _resumeAfterPause = false;
     _ctrl?.reset();
   }
 
   void dispose() {
     if (_disposed) return;
+    _cancelPendingReplay();
     _disposed = true;
     _curved?.dispose();
     _ctrl?.dispose();
@@ -338,7 +404,7 @@ class SweepAnimator {
 ///   @override
 ///   void initState() {
 ///     super.initState();
-///     initAnimation();   // sets up controller + listener
+///     initAnimation();   // sets up controller; no State.setState tick loop
 ///   }
 ///
 ///   @override
@@ -362,6 +428,11 @@ mixin ChartAnimationMixin<T extends StatefulWidget> on State<T>
   Animation<double> get chartAnimation =>
       _chartAnimCtrl?.animation ?? const AlwaysStoppedAnimation<double>(1.0);
 
+  /// Listenable for CustomPainter(repaint: animationRepaint).
+  ///
+  /// Static mode returns a constant animation and allocates no ticker/listener.
+  Listenable get animationRepaint => chartAnimation;
+
   void initAnimation() {
     if (_chartAnimationInitialized) return;
     _chartAnimationInitialized = true;
@@ -373,21 +444,24 @@ mixin ChartAnimationMixin<T extends StatefulWidget> on State<T>
     }
     final controller = ChartAnimationController(vsync: this, preset: preset);
     _chartAnimCtrl = controller;
-    controller.addListener(() {
-      if (mounted) setState(() {});
-    });
     controller.forward();
   }
 
-  void replayAnimation() {
+  Future<void> replayAnimation({Duration? delay}) {
     final controller = _chartAnimCtrl;
     if (!_chartAnimationInitialized ||
         controller == null ||
         controller.isDisposed) {
-      return;
+      return Future<void>.value();
     }
-    controller.replay();
+    return controller.replay(delay: delay);
   }
+
+  /// Call when the chart becomes hidden/offscreen; resumes with [resumeAnimation].
+  void pauseAnimation() => _chartAnimCtrl?.pause();
+
+  /// Resume a previously active animation after the chart becomes visible.
+  void resumeAnimation() => _chartAnimCtrl?.resume();
 
   void disposeAnimation() {
     if (!_chartAnimationInitialized) return;
