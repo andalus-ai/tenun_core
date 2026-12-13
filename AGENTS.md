@@ -30,6 +30,13 @@
 - Keep 3D scene animation/compiler contracts in `tenun_3d_core`; do not add dependencies on 3D packages or route scene animation through the 2D renderer.
 - See `docs/architecture/chart-animation-performance-audit.md` for the audited ownership map, findings, and milestone plan.
 
+## Animation static-mode contract
+- The default `ChartAnimationMixin` preset must remain `none`; opt-in motion must be explicit.
+- A `none` or zero-duration preset must not create a Flutter `AnimationController` or ticker.
+- Static mixin initialization must not allocate the chart animation wrapper/controller.
+- Keep `ChartAnimationPreset.fromJson` legacy fallback behavior stable; new/simple APIs should use `fromJsonOrNone` when omitted animation means static.
+- Advanced access to an underlying controller is valid only for an enabled animation; static mode must remain controller-free.
+
 ## Implementation quality
 - Add focused unit tests for contracts, serialization, validation, and registry behavior.
 - Add animation contract tests for zero-ticker static mode, lifecycle/cancellation, reduced motion, and update coalescing when those capabilities are implemented.
