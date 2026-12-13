@@ -9,6 +9,10 @@ void main() {
         ChartAnimationPreset.fromJsonOrNone(null).type,
         ChartAnimationType.none,
       );
+      expect(
+        ChartAnimationPreset.fromJsonOrNone(const {}).type,
+        ChartAnimationType.none,
+      );
     });
 
     test('legacy JSON parsing preserves the historical grow fallback', () {
@@ -27,7 +31,7 @@ void main() {
   });
 
   group('ChartAnimationController static path', () {
-    test('none preset does not ask the ticker provider for a ticker', () {
+    test('none preset does not ask the ticker provider for a ticker', () async {
       final vsync = _CountingTickerProvider();
       final controller = ChartAnimationController(
         vsync: vsync,
@@ -41,8 +45,8 @@ void main() {
       expect(controller.animation.value, 1.0);
       expect(controller.isCompleted, isTrue);
       expect(() => controller.controller, throwsStateError);
-      expect(controller.forward(), completes);
-      expect(controller.replay(), completes);
+      await expectLater(controller.forward(), completes);
+      await expectLater(controller.replay(), completes);
 
       controller.stop();
       controller.reset();
