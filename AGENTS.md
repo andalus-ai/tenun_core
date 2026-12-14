@@ -54,3 +54,12 @@
 - Repeated partial-path painting should pass a reusable `PathAnimationCache` to `PathAnimator.drawPartial`.
 - Cached paths are immutable snapshots. Replace the Path object or call `cache.invalidate()` after any in-place mutation.
 - Avoid calling `Path.computeMetrics()` from every animation tick when geometry has not changed.
+
+
+## Visibility-aware animation lifecycle
+- Keep visibility detection optional and host-controlled; Core must not add a mandatory visibility package dependency.
+- Use `ChartAnimationVisibilityBinding` only for an already-enabled animation controller. Static/reduced-motion charts must not allocate the binding or subscribe to visibility notifications.
+- A false visibility signal pauses without resetting progress; a true signal resumes only motion that was active when paused.
+- The renderer owns and disposes its animation controller; the visibility binding owns only its listener subscription.
+- Compose visibility with `TickerMode`: a renderer must not resume while either the host visibility signal or Flutter ticker lifecycle says inactive.
+- Treat visibility as an optimization, never as the only mechanism for making data changes perceivable.
