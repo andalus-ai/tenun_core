@@ -63,3 +63,9 @@
 - The renderer owns and disposes its animation controller; the visibility binding owns only its listener subscription.
 - Compose visibility with `TickerMode`: a renderer must not resume while either the host visibility signal or Flutter ticker lifecycle says inactive.
 - Treat visibility as an optimization, never as the only mechanism for making data changes perceivable.
+
+
+## Release compatibility
+- When a public API used by `tenun` changes the minimum compatible Core version, update the Core package version and changelog in the same release milestone.
+- Do not assume `main` source APIs are available from the published package version. Keep Tenun's published-dependency CI aligned with the minimum Core release that contains every imported API.
+- Before publishing a Core release, run formatting, fatal-info analysis, and the complete test suite; record the exact commit and validation result. Coordinate downstream Tenun dependency updates only after the Core release is available from the package registry.
