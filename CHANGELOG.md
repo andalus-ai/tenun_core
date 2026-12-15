@@ -1,3 +1,10 @@
+## 0.1.4
+
+- Add shared reduced-motion policy resolution for chart animation requests.
+- Add pause/resume lifecycle support to chart animation controllers and visibility-aware animation binding.
+- Preserve the zero-ticker static path when animation is disabled.
+- Add and maintain animation lifecycle contract coverage.
+
 ## 0.1.0
 
 Spinning of the core from tenun to be more flexible
