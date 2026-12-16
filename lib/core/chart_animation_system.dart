@@ -272,12 +272,19 @@ class ChartAnimationController {
   }
 
   /// Resume from the current progress only when motion was active at pause.
-  void resume() {
-    if (!isAnimationEnabled || !_paused || _disposed) return;
+  Future<void> resume() {
+    if (!isAnimationEnabled || !_paused || _disposed) {
+      return Future<void>.value();
+    }
     _paused = false;
     final shouldResume = _resumeAfterPause;
     _resumeAfterPause = false;
-    if (shouldResume) _ctrl!.forward();
+    if (!shouldResume) return Future<void>.value();
+
+    // Restart from the preserved value with a fresh simulation. Reusing the
+    // prior simulation after stop() can retain stale elapsed-time state and
+    // produce negative elapsed durations when a paused ticker resumes.
+    return _ctrl!.forward(from: _ctrl!.value);
   }
 
   void stop() {
