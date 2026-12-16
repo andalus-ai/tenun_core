@@ -22,9 +22,9 @@ void main() {
       expect(repaintCount, greaterThan(0));
 
       controller.animation.removeListener(listener);
-      controller.dispose();
       await tester.pumpAndSettle();
       await future;
+      controller.dispose();
     });
 
     testWidgets('pause and resume continue an active animation', (tester) async {
@@ -40,9 +40,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       expect(controller.progress, pausedProgress);
 
-      controller.resume();
+      final resumed = controller.resume();
       await tester.pump(const Duration(milliseconds: 600));
-      await future;
+      await resumed;
       expect(controller.progress, 1.0);
       controller.dispose();
     });
