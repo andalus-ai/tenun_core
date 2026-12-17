@@ -30,7 +30,9 @@ void main() {
       controller.dispose();
     });
 
-    testWidgets('pause and resume continue an active animation', (tester) async {
+    testWidgets('pause and resume continue an active animation', (
+      tester,
+    ) async {
       final controller = ChartAnimationController(
         vsync: tester,
         preset: ChartAnimationPreset.grow,
@@ -92,10 +94,7 @@ void main() {
     });
 
     test('legacy JSON parsing preserves the historical grow fallback', () {
-      expect(
-        ChartAnimationPreset.fromJson(null).type,
-        ChartAnimationType.grow,
-      );
+      expect(ChartAnimationPreset.fromJson(null).type, ChartAnimationType.grow);
     });
 
     test('explicit animation presets remain available', () {
