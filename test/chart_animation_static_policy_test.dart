@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,7 +18,8 @@ void main() {
       void listener() => repaintCount++;
       controller.animation.addListener(listener);
 
-      final future = controller.forward();
+      // Resume returns a new completion future after pause stops the ticker.
+      unawaited(controller.forward());
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(repaintCount, greaterThan(0));
