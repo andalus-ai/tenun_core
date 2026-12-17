@@ -168,7 +168,10 @@ class ChartAnimationController {
         preset.duration <= Duration.zero) {
       return;
     }
-    final controller = AnimationController(duration: preset.duration, vsync: vsync);
+    final controller = AnimationController(
+      duration: preset.duration,
+      vsync: vsync,
+    );
     _ctrl = controller;
     _curved = CurvedAnimation(parent: controller, curve: preset.curve);
   }
@@ -237,7 +240,9 @@ class ChartAnimationController {
         return;
       }
       _startReplay().then(
-        (_) { if (!completer.isCompleted) completer.complete(); },
+        (_) {
+          if (!completer.isCompleted) completer.complete();
+        },
         onError: (Object error, StackTrace stack) {
           if (!completer.isCompleted) completer.completeError(error, stack);
         },
@@ -411,7 +416,8 @@ class PathAnimator {
     }
 
     final metrics =
-        cache?.metricsFor(path) ?? path.computeMetrics().toList(growable: false);
+        cache?.metricsFor(path) ??
+        path.computeMetrics().toList(growable: false);
     final iterable = reverse ? metrics.reversed : metrics;
     for (final metric in iterable) {
       final len = metric.length * progress;
