@@ -48,6 +48,7 @@ void main() {
       final resumed = controller.resume();
       await tester.pump(const Duration(milliseconds: 600));
       await resumed;
+      await future;
       expect(controller.progress, 1.0);
       controller.dispose();
     });
