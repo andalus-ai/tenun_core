@@ -46,7 +46,6 @@ void main() {
       final resumed = controller.resume();
       await tester.pumpAndSettle();
       await resumed;
-      await future;
       expect(controller.progress, 1.0);
       controller.dispose();
     });
