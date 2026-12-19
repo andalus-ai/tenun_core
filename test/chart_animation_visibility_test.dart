@@ -29,7 +29,7 @@ void main() {
     expect(animation.progress, pausedProgress);
 
     visibility.value = true;
-    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pumpAndSettle();
     await completed;
     expect(animation.progress, 1);
 

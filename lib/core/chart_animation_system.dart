@@ -214,8 +214,7 @@ class ChartAnimationController {
     if (!isAnimationEnabled) {
       return Future.value();
     }
-    _ctrl!.value = 0;
-    return _ctrl!.forward();
+    return _ctrl!.forward(from: 0);
   }
 
   /// Replay the animation (e.g., after data changes).
@@ -253,9 +252,7 @@ class ChartAnimationController {
 
   Future<void> _startReplay() {
     if (!isAnimationEnabled || _paused) return Future<void>.value();
-    _ctrl!.stop(canceled: false);
-    _ctrl!.value = 0;
-    return _ctrl!.forward();
+    return _ctrl!.forward(from: 0);
   }
 
   void _cancelPendingReplay() {
