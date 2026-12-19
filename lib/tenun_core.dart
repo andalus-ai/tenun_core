@@ -5,7 +5,7 @@
 // financial, statistical, enterprise, export, large-data, and advanced
 // interaction APIs should be consumed from `package:tenun_pro/tenun_pro.dart`.
 
-// Core config exports.
+// Renderer-neutral monitoring contracts.\nexport 'core/monitoring_metric.dart';\n\n// Core config exports.
 export 'core/base_config.dart';
 export 'core/chart_api_contract.dart';
 export 'core/chart_api_fields.dart';
