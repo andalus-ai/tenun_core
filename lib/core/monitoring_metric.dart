@@ -238,7 +238,9 @@ class MonitoringMetric {
     if (previousValue != null) 'previousValue': previousValue,
     if (thresholds != null) 'thresholds': thresholds!.toJson(),
     if (samples.isNotEmpty)
-      'samples': samples.map((sample) => sample.toJson()).toList(),
+      'samples': samples
+          .map((sample) => sample.toJson())
+          .toList(),
   };
 }
 
