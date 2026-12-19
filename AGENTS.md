@@ -69,3 +69,13 @@
 - When a public API used by `tenun` changes the minimum compatible Core version, update the Core package version and changelog in the same release milestone.
 - Do not assume `main` source APIs are available from the published package version. Keep Tenun's published-dependency CI aligned with the minimum Core release that contains every imported API.
 - Before publishing a Core release, run formatting, fatal-info analysis, and the complete test suite; record the exact commit and validation result. Coordinate downstream Tenun dependency updates only after the Core release is available from the package registry.
+
+
+## Monitoring data contracts
+- Keep monitoring snapshots and threshold semantics renderer-neutral in Core; host applications own collection, polling, streaming, retention, authentication, and alert delivery.
+- Reuse existing chart families for KPI, sparkline, gauge, progress, and time-series rendering. Do not introduce duplicate chart widgets or a parallel monitoring renderer.
+- Monitoring models must be immutable, validate finite numeric values, use explicit ISO-8601 timestamps, and expose deterministic JSON serialization.
+- A metric without configured thresholds has `unknown` status; never infer healthy status from missing policy.
+- Keep sample windows bounded by the host/adapter. Do not add timers, streams, tickers, or transport dependencies to monitoring data contracts.
+- Preserve the static/ticker-free path. Live updates are immutable snapshot replacement and should be coalesced by the host.
+- See `docs/architecture/monitoring-data-contract.md` for the M1 ownership and serialization contract.
