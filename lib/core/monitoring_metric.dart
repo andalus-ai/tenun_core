@@ -249,3 +249,5 @@ double? _finiteDouble(Object? value) {
   final result = value.toDouble();
   return result.isFinite ? result : null;
 }
+
+// Temporary formatter probe.
