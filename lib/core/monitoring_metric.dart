@@ -207,9 +207,10 @@ class MonitoringMetric {
     final samples = rawSamples is List
         ? rawSamples
               .whereType<Map>()
-              .map((item) => MetricSample.fromJson(
-                    Map<String, dynamic>.from(item),
-                  ))
+              .map(
+                (item) =>
+                    MetricSample.fromJson(Map<String, dynamic>.from(item)),
+              )
               .toList(growable: false)
         : const <MetricSample>[];
     final rawThresholds = json['thresholds'];
@@ -238,9 +239,7 @@ class MonitoringMetric {
     if (previousValue != null) 'previousValue': previousValue,
     if (thresholds != null) 'thresholds': thresholds!.toJson(),
     if (samples.isNotEmpty)
-      'samples': samples
-          .map((sample) => sample.toJson())
-          .toList(),
+      'samples': samples.map((sample) => sample.toJson()).toList(),
   };
 }
 
@@ -249,5 +248,3 @@ double? _finiteDouble(Object? value) {
   final result = value.toDouble();
   return result.isFinite ? result : null;
 }
-
-// Temporary formatter probe.
