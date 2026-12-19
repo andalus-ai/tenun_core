@@ -112,10 +112,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => MetricSample(
-          timestamp: updatedAt,
-          value: double.nan,
-        ),
+        () => MetricSample(timestamp: updatedAt, value: double.nan),
         throwsArgumentError,
       );
     });
