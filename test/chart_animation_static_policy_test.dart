@@ -19,7 +19,7 @@ void main() {
       controller.animation.addListener(listener);
 
       // Resume returns a fresh completion future after pause stops the ticker.
-      unawaited(controller.forward());
+      final future = controller.forward();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(repaintCount, greaterThan(0));
@@ -37,7 +37,7 @@ void main() {
         vsync: tester,
         preset: ChartAnimationPreset.grow,
       );
-      final future = controller.forward();
+      unawaited(controller.forward());
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 150));
       final pausedProgress = controller.progress;
@@ -48,7 +48,6 @@ void main() {
       final resumed = controller.resume();
       await tester.pumpAndSettle();
       await resumed;
-      await future;
       expect(controller.progress, 1.0);
       controller.dispose();
     });
