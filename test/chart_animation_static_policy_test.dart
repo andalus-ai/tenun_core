@@ -35,7 +35,7 @@ void main() {
         vsync: tester,
         preset: ChartAnimationPreset.grow,
       );
-      final future = controller.forward();
+      unawaited(controller.forward());
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 150));
       final pausedProgress = controller.progress;
