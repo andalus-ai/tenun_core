@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tenun_core/core/chart_animation_system.dart';
@@ -31,6 +33,34 @@ void main() {
     visibility.value = true;
     await tester.pumpAndSettle();
     await completed;
+    expect(animation.progress, 1);
+
+    binding.dispose();
+    visibility.dispose();
+    animation.dispose();
+  });
+
+  testWidgets('visibility resumes an animation paused before its first tick', (
+    tester,
+  ) async {
+    final visibility = ValueNotifier<bool>(false);
+    final animation = ChartAnimationController(
+      vsync: tester,
+      preset: ChartAnimationPreset.grow,
+    );
+
+    unawaited(animation.forward());
+    final binding = ChartAnimationVisibilityBinding(
+      visibility: visibility,
+      animation: animation,
+    );
+
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(animation.progress, 0);
+
+    visibility.value = true;
+    await tester.pumpAndSettle();
     expect(animation.progress, 1);
 
     binding.dispose();
