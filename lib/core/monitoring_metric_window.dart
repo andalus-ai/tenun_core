@@ -15,12 +15,9 @@ import 'monitoring_metric.dart';
 class MonitoringMetricWindow {
   final int capacity;
 
-  final Queue<_IndexedMetricSample> _samples =
-      Queue<_IndexedMetricSample>();
-  final Queue<_IndexedMetricSample> _minimums =
-      Queue<_IndexedMetricSample>();
-  final Queue<_IndexedMetricSample> _maximums =
-      Queue<_IndexedMetricSample>();
+  final Queue<_IndexedMetricSample> _samples = Queue<_IndexedMetricSample>();
+  final Queue<_IndexedMetricSample> _minimums = Queue<_IndexedMetricSample>();
+  final Queue<_IndexedMetricSample> _maximums = Queue<_IndexedMetricSample>();
 
   int _nextSequence = 0;
   int _revision = 0;
@@ -139,14 +136,12 @@ class MonitoringMetricWindow {
     final entry = _IndexedMetricSample(_nextSequence++, sample);
     _samples.addLast(entry);
 
-    while (_minimums.isNotEmpty &&
-        _minimums.last.value >= sample.value) {
+    while (_minimums.isNotEmpty && _minimums.last.value >= sample.value) {
       _minimums.removeLast();
     }
     _minimums.addLast(entry);
 
-    while (_maximums.isNotEmpty &&
-        _maximums.last.value <= sample.value) {
+    while (_maximums.isNotEmpty && _maximums.last.value <= sample.value) {
       _maximums.removeLast();
     }
     _maximums.addLast(entry);
