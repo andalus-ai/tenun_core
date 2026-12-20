@@ -125,10 +125,55 @@ void main() {
     });
 
     test('requires positive capacity', () {
-      expect(
-        () => MonitoringMetricWindow(capacity: 0),
-        throwsArgumentError,
+      expect(() => MonitoringMetricWindow(capacity: 0), throwsArgumentError);
+    });
+
+    test('reuses immutable snapshots until the window revision changes', () {
+      final window = MonitoringMetricWindow(capacity: 3);
+      window.appendAll([sample(0, 2), sample(1, 8)]);
+
+      final first = window.snapshot;
+      expect(identical(first, window.snapshot), isTrue);
+      expect(first.revision, 1);
+      expect(first.samples.map((item) => item.value), [2, 8]);
+      expect(first.minimum, 2);
+      expect(first.maximum, 8);
+      expect(() => first.samples.add(sample(2, 9)), throwsUnsupportedError);
+
+      window.append(sample(2, 5));
+      final second = window.snapshot;
+      expect(identical(first, second), isFalse);
+      expect(second.revision, 2);
+      expect(second.samples.map((item) => item.value), [2, 8, 5]);
+      expect(first.samples.map((item) => item.value), [2, 8]);
+    });
+
+    test('converts a window snapshot to a metric without losing metadata', () {
+      final baseMetric = MonitoringMetric(
+        id: 'api.latency',
+        name: 'API latency',
+        value: 180,
+        updatedAt: origin,
+        unit: 'ms',
+        description: 'Request latency',
+        previousValue: 160,
+        thresholds: MetricThresholds(warningHigh: 250, criticalHigh: 500),
+        samples: [sample(0, 99)],
       );
+      final window = MonitoringMetricWindow(capacity: 2);
+      window.appendAll([sample(1, 170), sample(2, 180)]);
+
+      final metric = window.snapshot.toMetric(baseMetric: baseMetric);
+
+      expect(metric.id, baseMetric.id);
+      expect(metric.name, baseMetric.name);
+      expect(metric.value, baseMetric.value);
+      expect(metric.unit, baseMetric.unit);
+      expect(metric.description, baseMetric.description);
+      expect(metric.previousValue, baseMetric.previousValue);
+      expect(metric.thresholds, same(baseMetric.thresholds));
+      expect(metric.samples.map((item) => item.value), [170, 180]);
+      expect(metric.samples.first, same(window.snapshot.samples.first));
     });
   });
 }

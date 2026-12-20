@@ -96,3 +96,17 @@
   updates from this helper.
 - Keep collection, transport, scheduling, concurrency, and alerting in the
   host application. Keep the helper synchronous and free of timers/streams.
+
+
+## Revisioned monitoring snapshots
+- Publish `MonitoringMetricWindow.snapshot` as the immutable boundary
+  between append-oriented ingestion and chart consumers.
+- Repeated snapshot reads within one revision must reuse the same immutable
+  object; invalidate it only after a successful mutation.
+- Use `snapshot.toMetric(baseMetric: ...)` to preserve metric metadata
+  while replacing only its sample window.
+- Hosts should coalesce feed events and publish a new metric object only when
+  the window revision changes. Do not add stream subscriptions or scheduling
+  to Core.
+- Snapshot materialization is O(n) once per revision; do not claim incremental
+  chart layout, zero-copy rendering, or per-sample painter updates.

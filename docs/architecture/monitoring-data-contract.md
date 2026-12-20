@@ -75,3 +75,23 @@ so appends and evictions update extrema in amortized O(1) time.
 - The window contains no timers, streams, transport clients, or Flutter
   rendering dependencies. The host still owns ingestion cadence, concurrency,
   retention policy, and chart update scheduling.
+
+
+## Revisioned immutable window snapshots
+
+`MonitoringMetricWindow.snapshot` returns a cached immutable
+`MonitoringMetricWindowSnapshot`. The snapshot carries the window
+revision, bounded sample list, and rolling extrema. Repeated reads reuse the
+same snapshot object until a successful mutation advances the revision.
+
+Use `snapshot.toMetric(baseMetric: ...)` to create a chart-ready immutable
+`MonitoringMetric` while retaining metric identity, current value, unit,
+description, previous value, and threshold policy. Keep that metric object for
+the lifetime of the snapshot revision; publish a replacement only when the
+window revision changes.
+
+Snapshot construction and metric conversion are O(n) once per revision.
+This avoids repeated sample-list materialization when a host rebuilds for
+unrelated UI changes, but it does not make chart preparation or rendering
+incremental. Hosts still own update scheduling and should coalesce feed events
+before publishing a new metric snapshot.
