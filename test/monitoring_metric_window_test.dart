@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tenun_core/core/monitoring_metric.dart';
-import 'package:tenun_core/core/monitoring_metric_window.dart';
+import 'package:tenun_core/tenun_core.dart';
 
 void main() {
   final origin = DateTime.utc(2026, 12, 20);
