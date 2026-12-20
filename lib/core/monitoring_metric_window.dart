@@ -21,6 +21,7 @@ class MonitoringMetricWindow {
 
   int _nextSequence = 0;
   int _revision = 0;
+  MonitoringMetricWindowSnapshot? _cachedSnapshot;
 
   MonitoringMetricWindow({required this.capacity}) {
     if (capacity <= 0) {
@@ -44,16 +45,29 @@ class MonitoringMetricWindow {
 
   double? get maximum => _maximums.isEmpty ? null : _maximums.first.value;
 
-  /// Immutable chronological snapshot of the retained samples.
-  List<MetricSample> get samples => List<MetricSample>.unmodifiable(
-    _samples.map((entry) => entry.sample),
-  );
+  /// Immutable snapshot reused until the window revision changes.
+  ///
+  /// Snapshot construction is O(n), but repeated reads between mutations
+  /// return the same object. Hosts can compare the snapshot revision and
+  /// coalesce downstream chart updates.
+  MonitoringMetricWindowSnapshot get snapshot {
+    return _cachedSnapshot ??= MonitoringMetricWindowSnapshot._(
+      revision: _revision,
+      samples: _samples.map((entry) => entry.sample),
+      minimum: minimum,
+      maximum: maximum,
+    );
+  }
+
+  /// Immutable chronological sample view.
+  List<MetricSample> get samples => snapshot.samples;
 
   /// Appends one sample, evicting the oldest sample when the window is full.
   void append(MetricSample sample) {
     _validateAppendOrder(sample);
     _appendValidated(sample);
     _revision++;
+    _cachedSnapshot = null;
   }
 
   /// Appends a batch as one logical update.
@@ -83,6 +97,7 @@ class MonitoringMetricWindow {
       _appendValidated(sample);
     }
     _revision++;
+    _cachedSnapshot = null;
   }
 
   /// Replaces the complete window and rebuilds rolling extrema.
@@ -110,6 +125,7 @@ class MonitoringMetricWindow {
       _appendValidated(sample);
     }
     _revision++;
+    _cachedSnapshot = null;
   }
 
   /// Clears the window. An already-empty window is left unchanged.
@@ -119,6 +135,7 @@ class MonitoringMetricWindow {
     _minimums.clear();
     _maximums.clear();
     _revision++;
+    _cachedSnapshot = null;
   }
 
   void _validateAppendOrder(MetricSample sample) {
@@ -167,4 +184,43 @@ class _IndexedMetricSample {
   const _IndexedMetricSample(this.sequence, this.sample);
 
   double get value => sample.value;
+}
+
+
+/// Immutable view of one [MonitoringMetricWindow] revision.
+///
+/// Repeated reads of [MonitoringMetricWindow.snapshot] reuse this object until
+/// the window changes. The sample list is immutable and bounded by the
+/// originating window's capacity.
+class MonitoringMetricWindowSnapshot {
+  final int revision;
+  final List<MetricSample> samples;
+  final double? minimum;
+  final double? maximum;
+
+  MonitoringMetricWindowSnapshot._({
+    required this.revision,
+    required Iterable<MetricSample> samples,
+    required this.minimum,
+    required this.maximum,
+  }) : samples = List<MetricSample>.unmodifiable(samples);
+
+  /// Creates a chart-ready metric while preserving the base metric metadata.
+  ///
+  /// The returned [MonitoringMetric] is immutable and uses this snapshot's
+  /// samples. Callers should retain it for the lifetime of this revision and
+  /// replace it only when a newer snapshot is published.
+  MonitoringMetric toMetric({required MonitoringMetric baseMetric}) {
+    return MonitoringMetric(
+      id: baseMetric.id,
+      name: baseMetric.name,
+      value: baseMetric.value,
+      updatedAt: baseMetric.updatedAt,
+      unit: baseMetric.unit,
+      description: baseMetric.description,
+      previousValue: baseMetric.previousValue,
+      thresholds: baseMetric.thresholds,
+      samples: samples,
+    );
+  }
 }
