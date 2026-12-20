@@ -125,10 +125,7 @@ void main() {
     });
 
     test('requires positive capacity', () {
-      expect(
-        () => MonitoringMetricWindow(capacity: 0),
-        throwsArgumentError,
-      );
+      expect(() => MonitoringMetricWindow(capacity: 0), throwsArgumentError);
     });
 
     test('reuses immutable snapshots until the window revision changes', () {
