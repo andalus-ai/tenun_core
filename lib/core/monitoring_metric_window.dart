@@ -186,7 +186,6 @@ class _IndexedMetricSample {
   double get value => sample.value;
 }
 
-
 /// Immutable view of one [MonitoringMetricWindow] revision.
 ///
 /// Repeated reads of [MonitoringMetricWindow.snapshot] reuse this object until
