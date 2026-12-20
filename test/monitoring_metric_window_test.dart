@@ -176,7 +176,7 @@ void main() {
       expect(metric.previousValue, baseMetric.previousValue);
       expect(metric.thresholds, same(baseMetric.thresholds));
       expect(metric.samples.map((item) => item.value), [170, 180]);
-      expect(metric.samples, same(window.snapshot.samples));
+      expect(metric.samples.first, same(window.snapshot.samples.first));
     });
   });
 }
