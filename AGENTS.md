@@ -79,3 +79,20 @@
 - Keep sample windows bounded by the host/adapter. Do not add timers, streams, tickers, or transport dependencies to monitoring data contracts.
 - Preserve the static/ticker-free path. Live updates are immutable snapshot replacement and should be coalesced by the host.
 - See `docs/architecture/monitoring-data-contract.md` for the M1 ownership and serialization contract.
+
+
+## Bounded monitoring sample windows
+- Use `MonitoringMetricWindow` when a host adapter needs a bounded,
+  append-oriented sample buffer with rolling min/max. Do not add a second
+  monitoring collector or chart renderer.
+- Append timestamps in nondecreasing order. For historical corrections or
+  reordered backfills, replace the complete sample window; never silently
+  patch monotonic extrema with stale values.
+- Treat `revision` as a logical snapshot version. Batch appends advance
+  it once; callers should coalesce chart snapshot replacement around that
+  boundary.
+- `samples` is an immutable O(n) snapshot and chart `Series`
+  construction still copies it. Do not claim zero-copy or incremental painter
+  updates from this helper.
+- Keep collection, transport, scheduling, concurrency, and alerting in the
+  host application. Keep the helper synchronous and free of timers/streams.
