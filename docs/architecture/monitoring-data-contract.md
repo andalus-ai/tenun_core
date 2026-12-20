@@ -55,3 +55,23 @@ to existing chart configs.
   do not trigger a full chart rebuild for every transport event.
 - Any animated rendering remains opt-in and must follow the existing reduced
   motion, visibility, and ticker lifecycle contracts.
+
+## Bounded live sample windows
+
+`MonitoringMetricWindow` is an optional host-side retention helper for
+append-oriented monitoring feeds. It retains only the newest configured
+number of samples and maintains minimum/maximum values with monotonic queues,
+so appends and evictions update extrema in amortized O(1) time.
+
+- Samples must be appended in nondecreasing timestamp order. Equal timestamps
+  are allowed.
+- `appendAll` validates the complete batch before mutation and advances
+  the window revision once, making it suitable for coalesced UI updates.
+- `samples` returns an immutable O(n) snapshot. Converting that snapshot
+  into a chart `Series` still copies the data; this helper does not claim
+  zero-copy rendering or incremental chart-painter updates.
+- Historical corrections, backfills, and reordered samples use
+  `replaceSamples`, which validates first and rebuilds extrema in O(n).
+- The window contains no timers, streams, transport clients, or Flutter
+  rendering dependencies. The host still owns ingestion cadence, concurrency,
+  retention policy, and chart update scheduling.
