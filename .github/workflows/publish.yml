@@ -1,0 +1,54 @@
+name: Publish to pub.dev
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: pubdev-publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Validate and publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+      - name: Verify tag matches package version
+        shell: bash
+        run: |
+          package_version="$(sed -n 's/^version: *//p' pubspec.yaml | head -n 1 | tr -d '"' | tr -d "'")"
+          tag_version="${GITHUB_REF_NAME#v}"
+          if [ -z "$package_version" ] || [ "$package_version" != "$tag_version" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match pubspec version $package_version."
+            exit 1
+          fi
+      - run: dart pub get
+      - name: Analyze errors and warnings
+        shell: bash
+        run: |
+          set +e
+          dart analyze --format=machine > "$RUNNER_TEMP/dart-analyze.txt" 2>&1
+          analyze_status=$?
+          set -e
+          cat "$RUNNER_TEMP/dart-analyze.txt"
+          if grep -Eq '^(ERROR|WARNING)[|]' "$RUNNER_TEMP/dart-analyze.txt"; then
+            echo "Dart analysis found errors or warnings."
+            exit 1
+          fi
+          if [ "$analyze_status" -ne 0 ] && ! grep -q '^INFO[|]' "$RUNNER_TEMP/dart-analyze.txt"; then
+            exit "$analyze_status"
+          fi
+      - run: dart test
+        if: hashFiles('test/**') != ''
+      - run: dart pub publish --dry-run
+      - name: Publish package using pub.dev trusted publishing
+        run: dart pub publish --force
