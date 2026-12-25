@@ -24,6 +24,8 @@ void main() {
         final style = ChartTextStyle.fromJson({'fontWeight': entry.key});
         expect(style.fontWeight, entry.value, reason: entry.key);
       }
+    });
+
     test('parses Flutter font weights from JSON without a runtime cast', () {
       final style = ChartTextStyle.fromJson(const <String, Object?>{
         'fontWeight': 'w700',
