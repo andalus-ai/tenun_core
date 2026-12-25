@@ -18,8 +18,8 @@ void main() {
       void listener() => repaintCount++;
       controller.animation.addListener(listener);
 
-      // Resume returns a fresh completion future after pause stops the ticker.
-      final future = controller.forward();
+      // Resume returns a new completion future after pause stops the ticker.
+      unawaited(controller.forward());
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(repaintCount, greaterThan(0));
