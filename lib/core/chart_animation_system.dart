@@ -215,7 +215,6 @@ class ChartAnimationController {
     if (!isAnimationEnabled) {
       return Future.value();
     }
-    _hasStarted = true;
     return _ctrl!.forward(from: 0);
   }
 
@@ -254,7 +253,6 @@ class ChartAnimationController {
 
   Future<void> _startReplay() {
     if (!isAnimationEnabled || _paused) return Future<void>.value();
-    _hasStarted = true;
     return _ctrl!.forward(from: 0);
   }
 
