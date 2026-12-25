@@ -146,6 +146,7 @@ class ChartAnimationController {
   bool _disposed = false;
   bool _paused = false;
   bool _resumeAfterPause = false;
+  bool _hasStarted = false;
   Timer? _replayTimer;
   Completer<void>? _pendingReplayCompleter;
 
@@ -214,8 +215,8 @@ class ChartAnimationController {
     if (!isAnimationEnabled) {
       return Future.value();
     }
-    _ctrl!.value = 0;
-    return _ctrl!.forward();
+    _hasStarted = true;
+    return _ctrl!.forward(from: 0);
   }
 
   /// Replay the animation (e.g., after data changes).
@@ -253,9 +254,8 @@ class ChartAnimationController {
 
   Future<void> _startReplay() {
     if (!isAnimationEnabled || _paused) return Future<void>.value();
-    _ctrl!.stop(canceled: false);
-    _ctrl!.value = 0;
-    return _ctrl!.forward();
+    _hasStarted = true;
+    return _ctrl!.forward(from: 0);
   }
 
   void _cancelPendingReplay() {
@@ -270,7 +270,10 @@ class ChartAnimationController {
   /// hidden or otherwise not useful to paint.
   void pause() {
     if (!isAnimationEnabled || _paused) return;
-    _resumeAfterPause = _ctrl!.isAnimating;
+    // A requested animation can be paused before its first ticker callback.
+    // Preserve that intent even if Flutter has not marked the ticker active yet.
+    _resumeAfterPause =
+        _ctrl!.isAnimating || (_hasStarted && !_ctrl!.isCompleted);
     _paused = true;
     _cancelPendingReplay();
     _ctrl!.stop(canceled: false);
@@ -296,6 +299,7 @@ class ChartAnimationController {
     if (_disposed) return;
     _cancelPendingReplay();
     _resumeAfterPause = false;
+    _hasStarted = false;
     _ctrl?.stop();
   }
 
@@ -303,6 +307,7 @@ class ChartAnimationController {
     if (_disposed) return;
     _cancelPendingReplay();
     _resumeAfterPause = false;
+    _hasStarted = false;
     _ctrl?.reset();
   }
 

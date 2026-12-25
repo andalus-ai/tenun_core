@@ -79,3 +79,34 @@
 - Keep sample windows bounded by the host/adapter. Do not add timers, streams, tickers, or transport dependencies to monitoring data contracts.
 - Preserve the static/ticker-free path. Live updates are immutable snapshot replacement and should be coalesced by the host.
 - See `docs/architecture/monitoring-data-contract.md` for the M1 ownership and serialization contract.
+
+
+## Bounded monitoring sample windows
+- Use `MonitoringMetricWindow` when a host adapter needs a bounded,
+  append-oriented sample buffer with rolling min/max. Do not add a second
+  monitoring collector or chart renderer.
+- Append timestamps in nondecreasing order. For historical corrections or
+  reordered backfills, replace the complete sample window; never silently
+  patch monotonic extrema with stale values.
+- Treat `revision` as a logical snapshot version. Batch appends advance
+  it once; callers should coalesce chart snapshot replacement around that
+  boundary.
+- `samples` is an immutable O(n) snapshot and chart `Series`
+  construction still copies it. Do not claim zero-copy or incremental painter
+  updates from this helper.
+- Keep collection, transport, scheduling, concurrency, and alerting in the
+  host application. Keep the helper synchronous and free of timers/streams.
+
+
+## Revisioned monitoring snapshots
+- Publish `MonitoringMetricWindow.snapshot` as the immutable boundary
+  between append-oriented ingestion and chart consumers.
+- Repeated snapshot reads within one revision must reuse the same immutable
+  object; invalidate it only after a successful mutation.
+- Use `snapshot.toMetric(baseMetric: ...)` to preserve metric metadata
+  while replacing only its sample window.
+- Hosts should coalesce feed events and publish a new metric object only when
+  the window revision changes. Do not add stream subscriptions or scheduling
+  to Core.
+- Snapshot materialization is O(n) once per revision; do not claim incremental
+  chart layout, zero-copy rendering, or per-sample painter updates.
