@@ -7,6 +7,7 @@
 
 // Renderer-neutral monitoring contracts.
 export 'core/monitoring_metric.dart';
+export 'core/monitoring_metric_window.dart';
 
 // Core config exports.
 export 'core/base_config.dart';
