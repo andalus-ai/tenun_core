@@ -1,6 +1,6 @@
 name: tenun_core
 description: "Shared contracts, models, configuration, and rendering foundations for Tenun charts."
-version: 0.1.5
+version: 0.1.6
 homepage: https://github.com/andalus-ai/tenun_core
 repository: https://github.com/andalus-ai/tenun_core
 issue_tracker: https://github.com/andalus-ai/tenun_core/issues
