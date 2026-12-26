@@ -13,7 +13,7 @@
 
 import 'dart:collection';
 import 'dart:ui' as ui;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shared hit/miss/eviction snapshot for lightweight render-object caches.
 class ChartObjectCacheStats {

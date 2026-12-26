@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/chart_config_validator.dart';
 import '../core/chart_payload_doctor.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Adaptive threshold & viewport culling for massive datasets (>50k pts).
 class AdaptiveCullingConfig {

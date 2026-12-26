@@ -17,7 +17,7 @@
 
 import 'dart:math' as math;
 import 'dart:ui' as ui;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'chart_cache.dart' as chart_cache;
 import 'chart_theme.dart';

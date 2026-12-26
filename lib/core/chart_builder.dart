@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../widget/chart_diagnostic_fallback.dart';
 import 'base_config.dart';
