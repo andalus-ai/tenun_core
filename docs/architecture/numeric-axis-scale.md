@@ -18,6 +18,11 @@ immutable result containing:
 - `normalize(value)`: data-space to normalized [0, 1] conversion;
 - `denormalize(position)`: normalized [0, 1] to data-space conversion.
 
+The compatibility helper `ChartNumericScale.normalizeValue` resolves only the
+numeric bounds and does not allocate a tick list. Renderers should still
+resolve a complete scale once per layout/data revision and reuse it for all
+points.
+
 Automatic intervals use the familiar 1 / 2 / 2.5 / 5 / 10 progression. The
 requested tick count is a target; readable intervals take precedence over an
 exact count. Automatically derived bounds expand outward to the interval.

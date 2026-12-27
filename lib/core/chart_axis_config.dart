@@ -180,7 +180,14 @@ class ChartAxisConfig {
     switch (scaleType) {
       case AxisScaleType.linear:
       case AxisScaleType.percent:
-        return resolveNumericScale(dataMin, dataMax).normalize(value);
+        return ChartNumericScale.normalizeValue(
+          value: value,
+          dataMin: dataMin,
+          dataMax: dataMax,
+          min: min,
+          max: max,
+          tickCount: tickCount,
+        );
       case AxisScaleType.time:
         if (hi == lo) return 0.5;
         return _unitInterval((value - lo) / (hi - lo));

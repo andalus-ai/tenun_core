@@ -128,6 +128,36 @@ void main() {
       expect(scale.denormalize(double.nan), scale.min);
     });
 
+    test('handles explicit bounds outside the observed data extent', () {
+      final lower = ChartNumericScale.resolve(
+        dataMin: 2,
+        dataMax: 8,
+        min: 10,
+      );
+      expect(lower.min, 10);
+      expect(lower.max, greaterThan(10));
+
+      final upper = ChartNumericScale.resolve(
+        dataMin: 2,
+        dataMax: 8,
+        max: -2,
+      );
+      expect(upper.max, -2);
+      expect(upper.min, lessThan(-2));
+    });
+
+    test('maps very wide finite domains without overflow', () {
+      final scale = ChartNumericScale.resolve(
+        dataMin: -1.7e308,
+        dataMax: 1.7e308,
+      );
+      expect(scale.normalize(0), closeTo(0.5, 1e-12));
+      expect(
+        scale.denormalize(0.5),
+        closeTo(0, 1e-12),
+      );
+    });
+
     test('returns immutable ticks', () {
       final scale = ChartNumericScale.resolve(dataMin: 0, dataMax: 10);
       expect(() => scale.ticks.add(11), throwsUnsupportedError);
@@ -141,6 +171,14 @@ void main() {
 
       expect(ticks, [0.18, 0.19, 0.2, 0.21, 0.22]);
       expect(axis.normalize(0.2, 0.18, 0.22), closeTo(0.5, 1e-12));
+      expect(
+        ChartNumericScale.normalizeValue(
+          value: 0.2,
+          dataMin: 0.18,
+          dataMax: 0.22,
+        ),
+        closeTo(0.5, 1e-12),
+      );
     });
 
     test('keeps category and logarithmic axis behavior available', () {

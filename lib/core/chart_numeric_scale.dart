@@ -17,7 +17,7 @@ class ChartNumericScale {
     required List<double> ticks,
   }) : ticks = List<double>.unmodifiable(ticks);
 
-  /// Resolves a finite, readable numeric domain from data and optional bounds.
+  /// Resolves a finite, readable numeric domain and its major ticks.
   ///
   /// Explicit bounds are preserved. Automatically derived bounds are rounded
   /// outward to a 1 / 2 / 2.5 / 5 / 10 interval. The requested tick count is a
@@ -30,7 +30,84 @@ class ChartNumericScale {
     int tickCount = 5,
     bool includeZero = false,
   }) {
-    double lower = dataMin.isFinite ? dataMin : (dataMax.isFinite ? dataMax : 0.0);
+    final bounds = _resolveBounds(
+      dataMin: dataMin,
+      dataMax: dataMax,
+      min: min,
+      max: max,
+      tickCount: tickCount,
+      includeZero: includeZero,
+    );
+    final ticks = _generateTicks(bounds.min, bounds.max, bounds.interval);
+
+    return ChartNumericScale._(
+      min: bounds.min,
+      max: bounds.max,
+      interval: bounds.interval,
+      ticks: ticks,
+    );
+  }
+
+  /// Normalizes a value without allocating a tick list.
+  ///
+  /// This compatibility helper is useful when a caller only needs a single
+  /// mapping. Renderers should resolve [ChartNumericScale] once per layout or
+  /// data revision and reuse its [normalize] method for repeated points.
+  static double normalizeValue({
+    required double value,
+    required double dataMin,
+    required double dataMax,
+    double? min,
+    double? max,
+    int tickCount = 5,
+    bool includeZero = false,
+  }) {
+    if (!value.isFinite) return 0.5;
+    final bounds = _resolveBounds(
+      dataMin: dataMin,
+      dataMax: dataMax,
+      min: min,
+      max: max,
+      tickCount: tickCount,
+      includeZero: includeZero,
+    );
+    return _normalize(value, bounds.min, bounds.max);
+  }
+
+  /// Maps a data value into the normalized [0, 1] axis interval.
+  double normalize(double value) => _normalize(value, min, max);
+
+  /// Maps a normalized axis position back into data space.
+  double denormalize(double position) {
+    if (!position.isFinite) return min;
+    final safePosition = position.clamp(0.0, 1.0).toDouble();
+    // Weighted interpolation avoids overflowing max - min for domains that
+    // span large negative and positive finite values.
+    return min * (1 - safePosition) + max * safePosition;
+  }
+
+  static double _normalize(double value, double min, double max) {
+    if (!value.isFinite) return 0.5;
+    final span = max - min;
+    final numerator = value - min;
+    final normalized = span.isFinite && numerator.isFinite
+        ? numerator / span
+        : (value / 2 - min / 2) / (max / 2 - min / 2);
+    if (!normalized.isFinite) return value < min ? 0 : 1;
+    return normalized.clamp(0.0, 1.0).toDouble();
+  }
+
+  static ({double min, double max, double interval}) _resolveBounds({
+    required double dataMin,
+    required double dataMax,
+    double? min,
+    double? max,
+    required int tickCount,
+    required bool includeZero,
+  }) {
+    double lower = dataMin.isFinite
+        ? dataMin
+        : (dataMax.isFinite ? dataMax : 0.0);
     double upper = dataMax.isFinite ? dataMax : lower;
     if (lower > upper) {
       final swap = lower;
@@ -80,7 +157,8 @@ class ChartNumericScale {
     var resolvedMin = hasMin ? lower : _floorToInterval(lower, interval);
     var resolvedMax = hasMax ? upper : _ceilToInterval(upper, interval);
 
-    if (!resolvedMin.isFinite || !resolvedMax.isFinite ||
+    if (!resolvedMin.isFinite ||
+        !resolvedMax.isFinite ||
         resolvedMin >= resolvedMax) {
       resolvedMin = lower;
       resolvedMax = upper;
@@ -91,8 +169,20 @@ class ChartNumericScale {
       resolvedMax += fallbackPadding;
     }
 
-    final firstIndex = (resolvedMin / interval).ceil();
-    final lastIndex = (resolvedMax / interval).floor();
+    return (
+      min: resolvedMin,
+      max: resolvedMax,
+      interval: interval,
+    );
+  }
+
+  static List<double> _generateTicks(
+    double min,
+    double max,
+    double interval,
+  ) {
+    final firstIndex = (min / interval).ceil();
+    final lastIndex = (max / interval).floor();
     final resolvedTickCount = lastIndex - firstIndex + 1;
     final ticks = <double>[];
     if (resolvedTickCount > 0 && resolvedTickCount <= 1000) {
@@ -104,33 +194,10 @@ class ChartNumericScale {
 
     if (ticks.isEmpty) {
       ticks
-        ..add(_clean(resolvedMin))
-        ..add(_clean(resolvedMax));
+        ..add(_clean(min))
+        ..add(_clean(max));
     }
-
-    return ChartNumericScale._(
-      min: resolvedMin,
-      max: resolvedMax,
-      interval: interval,
-      ticks: ticks,
-    );
-  }
-
-  /// Maps a data value into the normalized [0, 1] axis interval.
-  double normalize(double value) {
-    if (!value.isFinite) return 0.5;
-    final span = max - min;
-    if (!span.isFinite || span == 0) return 0.5;
-    final result = (value - min) / span;
-    if (!result.isFinite) return value < min ? 0 : 1;
-    return result.clamp(0.0, 1.0).toDouble();
-  }
-
-  /// Maps a normalized axis position back into data space.
-  double denormalize(double position) {
-    if (!position.isFinite) return min;
-    final safePosition = position.clamp(0.0, 1.0).toDouble();
-    return min + (max - min) * safePosition;
+    return ticks;
   }
 
   static double _paddingFor(double value) {
