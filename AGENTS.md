@@ -110,3 +110,12 @@
   to Core.
 - Snapshot materialization is O(n) once per revision; do not claim incremental
   chart layout, zero-copy rendering, or per-sample painter updates.
+
+
+## Numeric axis scale contract
+- Use `ChartNumericScale` from `chart_numeric_scale.dart` for renderer-neutral numeric domain resolution, major tick generation, and data/normalized-coordinate conversion.
+- Linear and percent `ChartAxisConfig` operations must resolve ticks and normalization from the same scale result; do not independently derive plot bounds in painters.
+- Explicit finite min/max bounds are authoritative. Automatically derived bounds may expand outward to readable 1 / 2 / 2.5 / 5 / 10 intervals.
+- Tick count is a target, not a guarantee. Keep generated tick lists bounded and immutable.
+- Preserve existing time, logarithmic, and category scale semantics while migrating them deliberately in later scale-engine milestones.
+- See `docs/architecture/numeric-axis-scale.md` for the ownership and migration contract.

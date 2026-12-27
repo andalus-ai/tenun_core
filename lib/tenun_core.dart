@@ -34,6 +34,7 @@ export 'core/chart_json_option_paths.dart';
 export 'core/chart_json_option_schemas.dart';
 export 'core/chart_json_option_value_hint.dart';
 export 'core/chart_model.dart';
+export 'core/chart_numeric_scale.dart';
 export 'core/chart_payload_doctor.dart';
 export 'core/chart_payload_normalization_fields.dart';
 export 'core/chart_registry.dart';

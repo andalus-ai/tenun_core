@@ -14,6 +14,7 @@
 import 'dart:math' as math;
 
 import 'json_value.dart';
+import 'chart_numeric_scale.dart';
 
 // ---------------------------------------------------------------------------
 // Enums
@@ -172,15 +173,23 @@ class ChartAxisConfig {
   ///
   /// For [AxisScaleType.log], values ≤ 0 are clamped to a tiny positive.
   double normalize(double value, double dataMin, double dataMax) {
+    if (!value.isFinite) return 0.5;
     final lo = _finite(min ?? dataMin, 0);
     final hi = _finite(max ?? dataMax, lo);
-    if (!value.isFinite) return 0.5;
-    if (hi == lo) return 0.5;
 
     switch (scaleType) {
       case AxisScaleType.linear:
-      case AxisScaleType.time:
       case AxisScaleType.percent:
+        return ChartNumericScale.normalizeValue(
+          value: value,
+          dataMin: dataMin,
+          dataMax: dataMax,
+          min: min,
+          max: max,
+          tickCount: tickCount,
+        );
+      case AxisScaleType.time:
+        if (hi == lo) return 0.5;
         return _unitInterval((value - lo) / (hi - lo));
 
       case AxisScaleType.log:
@@ -210,8 +219,9 @@ class ChartAxisConfig {
 
     switch (scaleType) {
       case AxisScaleType.linear:
-      case AxisScaleType.time:
       case AxisScaleType.percent:
+        return resolveNumericScale(dataMin, dataMax).ticks;
+      case AxisScaleType.time:
         return _linearTicks(lo, hi, tickCount);
 
       case AxisScaleType.log:
@@ -221,6 +231,21 @@ class ChartAxisConfig {
         final cats = categories ?? const [];
         return List.generate(cats.length, (i) => i.toDouble());
     }
+  }
+
+  /// Resolve the shared numeric domain used by both tick generation and
+  /// value-to-screen normalization.
+  ///
+  /// Linear and percent axes use this result so plotted geometry and
+  /// displayed ticks cannot silently use different domains.
+  ChartNumericScale resolveNumericScale(double dataMin, double dataMax) {
+    return ChartNumericScale.resolve(
+      dataMin: dataMin,
+      dataMax: dataMax,
+      min: min,
+      max: max,
+      tickCount: tickCount,
+    );
   }
 
   /// Format a tick value as a display string.
