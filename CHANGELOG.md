@@ -1,3 +1,9 @@
+## 0.1.7
+
+- Add shared numeric axis domain and tick resolution.
+- Stabilize fractional tick interval selection against floating-point boundary noise.
+- Expose shared numeric scale normalization for chart renderers.
+
 ## 0.1.6
 
 - migrate to material_ui

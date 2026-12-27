@@ -203,14 +203,18 @@ class ChartNumericScale {
     final magnitude = math.pow(10, exponent).toDouble();
     if (!magnitude.isFinite || magnitude == 0) return rough;
 
+    // Floating-point division can turn an exact boundary such as
+    // 0.01 / 0.01 into 1.0000000000000009. Compare with a small relative
+    // tolerance so representational noise does not promote the interval.
     final normalized = rough / magnitude;
-    final nice = normalized <= 1
+    const tolerance = 1e-12;
+    final nice = normalized <= 1.0 + tolerance
         ? 1.0
-        : normalized <= 2
+        : normalized <= 2.0 + tolerance
         ? 2.0
-        : normalized <= 2.5
+        : normalized <= 2.5 + tolerance
         ? 2.5
-        : normalized <= 5
+        : normalized <= 5.0 + tolerance
         ? 5.0
         : 10.0;
     final result = nice * magnitude;
