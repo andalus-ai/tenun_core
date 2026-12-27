@@ -1,3 +1,9 @@
+## 0.1.8
+
+- Add explicit chart sample statuses for valid, missing, invalid, and non-finite observations.
+- Preserve raw values and original source indices during normalization.
+- Add gap segmentation with break-line behavior by default and explicit connect-across-missing opt-in.
+
 ## 0.1.7
 
 - Add shared numeric axis domain and tick resolution.

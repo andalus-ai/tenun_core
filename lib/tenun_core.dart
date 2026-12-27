@@ -23,6 +23,7 @@ export 'core/chart_controller.dart';
 export 'core/chart_data_processor.dart';
 export 'core/chart_data_signature.dart';
 export 'core/chart_data_value_reader.dart';
+export 'core/chart_sample.dart';
 export 'core/chart_diagnostic_fallback_fields.dart';
 export 'core/chart_error_boundary.dart';
 export 'core/chart_formatters.dart';
