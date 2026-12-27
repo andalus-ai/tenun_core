@@ -146,7 +146,7 @@ class ChartNumericScale {
     final safeSpan = span.isFinite && span > 0
         ? span
         : (magnitude > 0 ? magnitude : 1.0);
-    final safeCount = tickCount.clamp(2, 100).toInt();
+    final safeCount = tickCount.clamp(2, 1000).toInt();
     final roughInterval = safeSpan / (safeCount - 1);
     final interval = _niceInterval(
       roughInterval.isFinite && roughInterval > 0
