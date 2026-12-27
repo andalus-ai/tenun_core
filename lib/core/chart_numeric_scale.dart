@@ -117,8 +117,8 @@ class ChartNumericScale {
 
     final hasMin = min != null && min.isFinite;
     final hasMax = max != null && max.isFinite;
-    if (hasMin) lower = min!;
-    if (hasMax) upper = max!;
+    if (hasMin) lower = min;
+    if (hasMax) upper = max;
 
     if (hasMin && !hasMax && lower >= upper) {
       upper = lower + _paddingFor(lower);
