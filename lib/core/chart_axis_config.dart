@@ -173,7 +173,9 @@ class ChartAxisConfig {
   ///
   /// For [AxisScaleType.log], values ≤ 0 are clamped to a tiny positive.
   double normalize(double value, double dataMin, double dataMax) {
-    if (!value.isFinite) return 0.5;
+    if (!value.isFinite || (!dataMin.isFinite && !dataMax.isFinite)) {
+      return 0.5;
+    }
     final lo = _finite(min ?? dataMin, 0);
     final hi = _finite(max ?? dataMax, lo);
 
@@ -220,6 +222,22 @@ class ChartAxisConfig {
     switch (scaleType) {
       case AxisScaleType.linear:
       case AxisScaleType.percent:
+        if (tickCount <= 0) return const [];
+        if (!dataMin.isFinite && !dataMax.isFinite) {
+          return List<double>.filled(tickCount.clamp(1, 1000), 0);
+        }
+        if (tickCount == 1) {
+          final lo = _finite(min ?? dataMin, 0);
+          final hi = _finite(max ?? dataMax, lo);
+          return [(lo + hi) / 2];
+        }
+        // Preserve the historical exact-count behavior for unusually dense
+        // axes. Normal chart axes use the shared nice-interval resolver.
+        if (tickCount > 100) {
+          final lo = _finite(min ?? dataMin, 0);
+          final hi = _finite(max ?? dataMax, lo);
+          return _linearTicks(lo, hi, tickCount);
+        }
         return resolveNumericScale(dataMin, dataMax).ticks;
       case AxisScaleType.time:
         return _linearTicks(lo, hi, tickCount);
