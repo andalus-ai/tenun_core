@@ -30,8 +30,8 @@ class ChartNumericScale {
     int tickCount = 5,
     bool includeZero = false,
   }) {
-    var lower = dataMin.isFinite ? dataMin : (dataMax.isFinite ? dataMax : 0);
-    var upper = dataMax.isFinite ? dataMax : lower;
+    double lower = dataMin.isFinite ? dataMin : (dataMax.isFinite ? dataMax : 0.0);
+    double upper = dataMax.isFinite ? dataMax : lower;
     if (lower > upper) {
       final swap = lower;
       lower = upper;
@@ -65,7 +65,7 @@ class ChartNumericScale {
     }
 
     final span = upper - lower;
-    final magnitude = math.max(lower.abs(), upper.abs());
+    final magnitude = math.max(lower.abs(), upper.abs()).toDouble();
     final safeSpan = span.isFinite && span > 0
         ? span
         : (magnitude > 0 ? magnitude : 1.0);
