@@ -169,18 +169,10 @@ class ChartNumericScale {
       resolvedMax += fallbackPadding;
     }
 
-    return (
-      min: resolvedMin,
-      max: resolvedMax,
-      interval: interval,
-    );
+    return (min: resolvedMin, max: resolvedMax, interval: interval);
   }
 
-  static List<double> _generateTicks(
-    double min,
-    double max,
-    double interval,
-  ) {
+  static List<double> _generateTicks(double min, double max, double interval) {
     final firstIndex = (min / interval).ceil();
     final lastIndex = (max / interval).floor();
     final resolvedTickCount = lastIndex - firstIndex + 1;

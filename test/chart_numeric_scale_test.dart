@@ -32,19 +32,13 @@ void main() {
     });
 
     test('supports negative-only and mixed-sign domains', () {
-      final negative = ChartNumericScale.resolve(
-        dataMin: -9,
-        dataMax: -1,
-      );
+      final negative = ChartNumericScale.resolve(dataMin: -9, dataMax: -1);
       expect(negative.min, -10);
       expect(negative.max, 0);
       expect(negative.ticks.first, -10);
       expect(negative.ticks.last, 0);
 
-      final mixed = ChartNumericScale.resolve(
-        dataMin: -3.2,
-        dataMax: 7.1,
-      );
+      final mixed = ChartNumericScale.resolve(dataMin: -3.2, dataMax: 7.1);
       expect(mixed.min, lessThanOrEqualTo(-3.2));
       expect(mixed.max, greaterThanOrEqualTo(7.1));
     });
@@ -68,10 +62,7 @@ void main() {
       expect(zero.max, greaterThan(0));
       expect(zero.normalize(0), closeTo(0.5, 1e-12));
 
-      final fraction = ChartNumericScale.resolve(
-        dataMin: 0.18,
-        dataMax: 0.18,
-      );
+      final fraction = ChartNumericScale.resolve(dataMin: 0.18, dataMax: 0.18);
       expect(fraction.min, lessThan(0.18));
       expect(fraction.max, greaterThan(0.18));
       expect(fraction.min.isFinite, isTrue);
@@ -95,28 +86,28 @@ void main() {
       expect(partial.max.isFinite, isTrue);
     });
 
-    test('supports optional zero inclusion without overriding explicit bounds', () {
-      final positive = ChartNumericScale.resolve(
-        dataMin: 3,
-        dataMax: 8,
-        includeZero: true,
-      );
-      expect(positive.min, 0);
+    test(
+      'supports optional zero inclusion without overriding explicit bounds',
+      () {
+        final positive = ChartNumericScale.resolve(
+          dataMin: 3,
+          dataMax: 8,
+          includeZero: true,
+        );
+        expect(positive.min, 0);
 
-      final explicit = ChartNumericScale.resolve(
-        dataMin: 3,
-        dataMax: 8,
-        min: 2,
-        includeZero: true,
-      );
-      expect(explicit.min, 2);
-    });
+        final explicit = ChartNumericScale.resolve(
+          dataMin: 3,
+          dataMax: 8,
+          min: 2,
+          includeZero: true,
+        );
+        expect(explicit.min, 2);
+      },
+    );
 
     test('normalizes and denormalizes consistently', () {
-      final scale = ChartNumericScale.resolve(
-        dataMin: -4,
-        dataMax: 12,
-      );
+      final scale = ChartNumericScale.resolve(dataMin: -4, dataMax: 12);
 
       for (final value in [-4.0, 0.0, 6.0, 12.0]) {
         expect(
@@ -129,19 +120,11 @@ void main() {
     });
 
     test('handles explicit bounds outside the observed data extent', () {
-      final lower = ChartNumericScale.resolve(
-        dataMin: 2,
-        dataMax: 8,
-        min: 10,
-      );
+      final lower = ChartNumericScale.resolve(dataMin: 2, dataMax: 8, min: 10);
       expect(lower.min, 10);
       expect(lower.max, greaterThan(10));
 
-      final upper = ChartNumericScale.resolve(
-        dataMin: 2,
-        dataMax: 8,
-        max: -2,
-      );
+      final upper = ChartNumericScale.resolve(dataMin: 2, dataMax: 8, max: -2);
       expect(upper.max, -2);
       expect(upper.min, lessThan(-2));
     });
@@ -152,10 +135,7 @@ void main() {
         dataMax: 1.7e308,
       );
       expect(scale.normalize(0), closeTo(0.5, 1e-12));
-      expect(
-        scale.denormalize(0.5),
-        closeTo(0, 1e-12),
-      );
+      expect(scale.denormalize(0.5), closeTo(0, 1e-12));
     });
 
     test('returns immutable ticks', () {
@@ -182,9 +162,7 @@ void main() {
     });
 
     test('keeps category and logarithmic axis behavior available', () {
-      const category = ChartAxisConfig.category(
-        categories: ['A', 'B', 'C'],
-      );
+      const category = ChartAxisConfig.category(categories: ['A', 'B', 'C']);
       expect(category.computeTicks(0, 2), [0, 1, 2]);
       expect(category.formatTick(1), 'B');
 
